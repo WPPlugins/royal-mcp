@@ -72,7 +72,7 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
                                         name="royal_mcp_settings[regenerate_api_key]"
                                         value="1"
                                         class="button"
-                                        onclick="return confirm('<?php esc_attr_e('Are you sure? This will invalidate the current API key.', 'royal-mcp'); ?>');">
+                                        id="rmcp-regenerate-key">
                                     <?php esc_html_e('Regenerate', 'royal-mcp'); ?>
                                 </button>
                                 <p class="description">

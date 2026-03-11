@@ -1,15 +1,15 @@
 === Royal MCP ===
 Contributors: royalpluginsteam
 Donate link: https://www.royalplugins.com
-Tags: mcp, ai, api, claude, openai
+Tags: wordpress mcp, ai integration, claude wordpress, model context protocol, chatgpt wordpress
 Requires at least: 5.8
-Tested up to: 6.9
-Stable tag: 1.2.2
+Tested up to: 6.9.3
+Stable tag: 1.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect AI platforms to your WordPress site using Model Context Protocol (MCP) for seamless content access.
+WordPress MCP plugin that connects AI platforms like Claude, ChatGPT, and Gemini to your site using Model Context Protocol for secure content access.
 
 == Description ==
 
@@ -97,6 +97,18 @@ Yes. All API endpoints require authentication via API key. Activity logging trac
 
 Claude, OpenAI, Google Gemini, Mistral, Perplexity, Groq, Cohere, Together AI, DeepSeek, and any platform supporting REST API connections.
 
+= How do I connect Claude to WordPress? =
+
+Install Royal MCP, go to Royal MCP → Settings, select Claude as your platform, and enter your Anthropic API key. The plugin provides a REST API endpoint URL and authentication key that you paste into Claude Desktop's MCP configuration. Full setup guide at royalplugins.com/support/royal-mcp/.
+
+= Can I use ChatGPT with WordPress? =
+
+Yes! Royal MCP supports OpenAI's GPT-4 and GPT-3.5 models. Configure your OpenAI API key in the plugin settings, and ChatGPT can access your WordPress posts, pages, and media through the Model Context Protocol.
+
+= What is Model Context Protocol for WordPress? =
+
+Model Context Protocol (MCP) is an open standard that lets AI assistants securely read and interact with external data sources. Royal MCP implements this protocol for WordPress, giving AI platforms like Claude, ChatGPT, and Gemini structured access to your site content through authenticated REST API endpoints.
+
 = Does this work with Claude Desktop? =
 
 Yes! Royal MCP includes native Claude Desktop MCP connector settings for easy integration.
@@ -112,11 +124,13 @@ Yes! Royal MCP includes native Claude Desktop MCP connector settings for easy in
 == Changelog ==
 
 = 1.2.3 =
+* Security: Added SSRF protection — validates all outbound URLs against private/reserved IP ranges and unsafe schemes
 * Fixed: Text domain changed from 'wp-royal-mcp' to 'royal-mcp' to match plugin slug
 * Fixed: Menu slugs updated from 'wp-royal-mcp' to 'royal-mcp' for WP.org compliance
 * Fixed: Installation instructions updated to reference correct folder name
 * Improved: REST API permission callbacks now include explanatory comments for reviewers
 * Improved: Custom MCP server placeholder text clarified
+* Compatibility: Tested up to WordPress 6.9.3
 
 = 1.2.2 =
 * Added: Documentation link on Plugins page (Settings | Documentation)
@@ -149,7 +163,7 @@ Yes! Royal MCP includes native Claude Desktop MCP connector settings for easy in
 == Upgrade Notice ==
 
 = 1.2.3 =
-WordPress.org compliance fixes: text domain, menu slugs, and documentation improvements.
+Security: SSRF protection for outbound requests. WordPress.org compliance fixes. Tested with WordPress 6.9.3.
 
 = 1.2.2 =
 Added documentation links for easier access to setup guides and support.

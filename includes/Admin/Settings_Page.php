@@ -186,6 +186,7 @@ class Settings_Page {
                 'getApiKey' => esc_html__('Get API Key', 'royal-mcp'),
                 'documentation' => esc_html__('Documentation', 'royal-mcp'),
                 'confirmRemove' => esc_html__('Are you sure you want to remove this platform?', 'royal-mcp'),
+                'confirmRegenerate' => esc_html__('Are you sure? This will invalidate the current API key.', 'royal-mcp'),
             ],
         ]);
     }
