@@ -1,6 +1,10 @@
 <?php
 namespace Royal_MCP\MCP;
 
+use Royal_MCP\Integrations\WooCommerce as WooIntegration;
+use Royal_MCP\Integrations\GuardPress as GPIntegration;
+use Royal_MCP\Integrations\SiteVault as SVIntegration;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -19,6 +23,12 @@ class Server {
      * Store active session IDs (in production, use transients or database)
      */
     private $sessions = [];
+
+    /**
+     * Rate limit: max requests per window per IP
+     */
+    private $rate_limit_max = 60;
+    private $rate_limit_window = 60; // seconds
 
     /**
      * Validate Origin header to prevent DNS rebinding attacks
@@ -74,6 +84,89 @@ class Server {
                     'message' => 'Origin not allowed',
                 ],
             ], 403);
+        }
+
+        return true;
+    }
+
+    /**
+     * Validate API key for MCP authentication.
+     * Required on initialize to create an authenticated session.
+     *
+     * @param \WP_REST_Request $request The request object
+     * @return bool|WP_REST_Response True if valid, error response if invalid
+     */
+    private function validate_api_key($request) {
+        $api_key = $request->get_header('X-Royal-MCP-API-Key');
+
+        if (empty($api_key)) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error' => [
+                    'code' => -32600,
+                    'message' => 'Authentication required. Include X-Royal-MCP-API-Key header.',
+                ],
+            ], 401);
+        }
+
+        $settings = get_option('royal_mcp_settings', []);
+
+        // Check plugin is enabled
+        if (empty($settings['enabled'])) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error' => [
+                    'code' => -32600,
+                    'message' => 'Royal MCP is currently disabled.',
+                ],
+            ], 403);
+        }
+
+        // Validate key using timing-safe comparison
+        if (empty($settings['api_key']) || !hash_equals($settings['api_key'], $api_key)) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error' => [
+                    'code' => -32600,
+                    'message' => 'Invalid API key.',
+                ],
+            ], 403);
+        }
+
+        return true;
+    }
+
+    /**
+     * Check rate limit for an IP address.
+     *
+     * @param string $ip Client IP address
+     * @return bool|WP_REST_Response True if allowed, error response if rate limited
+     */
+    private function check_rate_limit($ip) {
+        $transient_key = 'royal_mcp_rate_' . md5($ip);
+        $data = get_transient($transient_key);
+
+        if ($data === false) {
+            set_transient($transient_key, ['count' => 1, 'start' => time()], $this->rate_limit_window);
+            return true;
+        }
+
+        if (time() - $data['start'] > $this->rate_limit_window) {
+            set_transient($transient_key, ['count' => 1, 'start' => time()], $this->rate_limit_window);
+            return true;
+        }
+
+        $data['count']++;
+        set_transient($transient_key, $data, $this->rate_limit_window);
+
+        if ($data['count'] > $this->rate_limit_max) {
+            return new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error' => [
+                    'code' => -32600,
+                    'message' => 'Rate limit exceeded. Maximum ' . $this->rate_limit_max . ' requests per minute.',
+                ],
+            ], 429);
         }
 
         return true;
@@ -164,7 +257,7 @@ class Server {
     }
 
     private function get_tools() {
-        return [
+        $tools = [
             // Posts
             ['name' => 'wp_get_posts', 'description' => 'Get WordPress posts', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer', 'description' => 'Number of posts (max 100)'], 'search' => ['type' => 'string', 'description' => 'Search term'], 'status' => ['type' => 'string', 'description' => 'Post status (publish, draft, etc)']]]],
             ['name' => 'wp_get_post', 'description' => 'Get single post by ID', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer', 'description' => 'Post ID']], 'required' => ['id']]],
@@ -223,6 +316,13 @@ class Server {
             ['name' => 'wp_get_plugins', 'description' => 'Get installed plugins', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
             ['name' => 'wp_get_themes', 'description' => 'Get installed themes', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
         ];
+
+        // Conditionally add integration tools
+        $tools = array_merge( $tools, WooIntegration::get_tools() );
+        $tools = array_merge( $tools, GPIntegration::get_tools() );
+        $tools = array_merge( $tools, SVIntegration::get_tools() );
+
+        return $tools;
     }
 
     /**
@@ -241,6 +341,13 @@ class Server {
         $origin_check = $this->validate_origin($request);
         if ($origin_check !== true) {
             return $origin_check;
+        }
+
+        // Rate limiting
+        $client_ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '127.0.0.1';
+        $rate_check = $this->check_rate_limit($client_ip);
+        if ($rate_check !== true) {
+            return $rate_check;
         }
 
         // GET request = client wants to listen for server-initiated messages
@@ -278,7 +385,7 @@ class Server {
         $response = new \WP_REST_Response(null, 204);
         $response->header('Access-Control-Allow-Origin', '*');
         $response->header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-        $response->header('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id');
+        $response->header('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id, X-Royal-MCP-API-Key');
         $response->header('Access-Control-Max-Age', '86400');
         return $response;
     }
@@ -378,6 +485,14 @@ class Server {
 
         // Get session ID from header
         $session_id = $request->get_header('Mcp-Session-Id');
+
+        // For initialize requests, require API key authentication
+        if ($method === 'initialize') {
+            $auth_check = $this->validate_api_key($request);
+            if ($auth_check !== true) {
+                return $auth_check;
+            }
+        }
 
         // For non-initialize requests, validate session
         if ($method !== 'initialize') {
@@ -824,11 +939,13 @@ class Server {
                     'comment_content' => sanitize_text_field($args['content']),
                     'comment_author' => sanitize_text_field($args['author'] ?? 'Anonymous'),
                     'comment_author_email' => sanitize_email($args['author_email'] ?? ''),
-                    'comment_approved' => 1,
                 ];
+                // Respect WordPress comment moderation settings
+                $comment_data['comment_approved'] = wp_allow_comment($comment_data);
                 $comment_id = wp_insert_comment($comment_data);
                 if (!$comment_id) throw new \Exception('Failed to create comment');
-                return ['id' => $comment_id, 'message' => 'Comment created successfully'];
+                $status = $comment_data['comment_approved'] === 1 ? 'approved' : 'pending moderation';
+                return ['id' => $comment_id, 'message' => 'Comment created (' . $status . ')'];
 
             case 'wp_delete_comment':
                 $force = !empty($args['force']);
@@ -844,8 +961,6 @@ class Server {
                 return array_map(function($u) {
                     return [
                         'id' => $u->ID,
-                        'username' => $u->user_login,
-                        'email' => $u->user_email,
                         'display_name' => $u->display_name,
                         'roles' => $u->roles,
                     ];
@@ -856,8 +971,6 @@ class Server {
                 if (!$user) throw new \Exception('User not found');
                 return [
                     'id' => $user->ID,
-                    'username' => $user->user_login,
-                    'email' => $user->user_email,
                     'display_name' => $user->display_name,
                     'roles' => $user->roles,
                     'registered' => $user->user_registered,
@@ -873,7 +986,13 @@ class Server {
                 return get_post_meta($post_id);
 
             case 'wp_update_post_meta':
-                $result = update_post_meta(intval($args['post_id']), sanitize_text_field($args['key']), $args['value']);
+                $meta_value = $args['value'];
+                if (is_string($meta_value)) {
+                    $meta_value = sanitize_text_field($meta_value);
+                } elseif (is_array($meta_value)) {
+                    $meta_value = array_map('sanitize_text_field', $meta_value);
+                }
+                $result = update_post_meta(intval($args['post_id']), sanitize_text_field($args['key']), $meta_value);
                 return ['message' => 'Post meta updated successfully', 'result' => $result];
 
             case 'wp_delete_post_meta':
@@ -887,11 +1006,9 @@ class Server {
                     'name' => get_bloginfo('name'),
                     'description' => get_bloginfo('description'),
                     'url' => home_url(),
-                    'admin_email' => get_bloginfo('admin_email'),
                     'language' => get_locale(),
                     'timezone' => wp_timezone_string(),
                     'wp_version' => get_bloginfo('version'),
-                    'php_version' => phpversion(),
                 ];
 
             case 'wp_search':
@@ -965,6 +1082,16 @@ class Server {
                 return $result;
 
             default:
+                // Route to integration handlers
+                if ( strpos( $name, 'wc_' ) === 0 ) {
+                    return WooIntegration::execute_tool( $name, $args );
+                }
+                if ( strpos( $name, 'gp_' ) === 0 ) {
+                    return GPIntegration::execute_tool( $name, $args );
+                }
+                if ( strpos( $name, 'sv_' ) === 0 ) {
+                    return SVIntegration::execute_tool( $name, $args );
+                }
                 throw new \Exception('Unknown tool: ' . esc_html($name));
         }
     }
