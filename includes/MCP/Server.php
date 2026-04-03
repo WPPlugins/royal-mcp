@@ -90,28 +90,19 @@ class Server {
     }
 
     /**
-     * Validate API key for MCP authentication.
-     * Required on initialize to create an authenticated session.
+     * Validate authentication for MCP requests.
+     *
+     * Accepts either:
+     *  1. OAuth 2.0 Bearer token (Authorization: Bearer <token>)
+     *  2. API key header (X-Royal-MCP-API-Key: <key>)
      *
      * @param \WP_REST_Request $request The request object
      * @return bool|WP_REST_Response True if valid, error response if invalid
      */
-    private function validate_api_key($request) {
-        $api_key = $request->get_header('X-Royal-MCP-API-Key');
-
-        if (empty($api_key)) {
-            return new \WP_REST_Response([
-                'jsonrpc' => '2.0',
-                'error' => [
-                    'code' => -32600,
-                    'message' => 'Authentication required. Include X-Royal-MCP-API-Key header.',
-                ],
-            ], 401);
-        }
-
+    private function validate_auth($request) {
         $settings = get_option('royal_mcp_settings', []);
 
-        // Check plugin is enabled
+        // Check plugin is enabled.
         if (empty($settings['enabled'])) {
             return new \WP_REST_Response([
                 'jsonrpc' => '2.0',
@@ -122,7 +113,45 @@ class Server {
             ], 403);
         }
 
-        // Validate key using timing-safe comparison
+        // Try OAuth 2.0 Bearer token first.
+        $auth_header = $request->get_header('Authorization');
+        if (!empty($auth_header) && stripos($auth_header, 'Bearer ') === 0) {
+            $token = substr($auth_header, 7);
+            return $this->validate_bearer_token($token);
+        }
+
+        // Fall back to API key.
+        $api_key = $request->get_header('X-Royal-MCP-API-Key');
+        if (!empty($api_key)) {
+            return $this->validate_api_key_value($api_key, $settings);
+        }
+
+        // Neither provided — return 401 with WWW-Authenticate for OAuth discovery.
+        // Per MCP spec (2025-06-18 / RFC 9728), include resource_metadata URL.
+        $resource_metadata_url = home_url( '/.well-known/oauth-protected-resource' );
+        $response = new \WP_REST_Response([
+            'jsonrpc' => '2.0',
+            'error' => [
+                'code' => -32600,
+                'message' => 'Authentication required. Use Authorization: Bearer <token> or X-Royal-MCP-API-Key header.',
+            ],
+        ], 401);
+        $response->header('WWW-Authenticate', 'Bearer resource_metadata="' . $resource_metadata_url . '"');
+        return $response;
+    }
+
+    /**
+     * Validate an API key value.
+     *
+     * @param string $api_key  The API key from the request header.
+     * @param array  $settings Plugin settings.
+     * @return bool|WP_REST_Response True if valid, error response if invalid.
+     */
+    private function validate_api_key_value($api_key, $settings = null) {
+        if (null === $settings) {
+            $settings = get_option('royal_mcp_settings', []);
+        }
+
         if (empty($settings['api_key']) || !hash_equals($settings['api_key'], $api_key)) {
             return new \WP_REST_Response([
                 'jsonrpc' => '2.0',
@@ -132,6 +161,34 @@ class Server {
                 ],
             ], 403);
         }
+
+        return true;
+    }
+
+    /**
+     * Validate an OAuth Bearer token.
+     *
+     * @param string $raw_token The raw access token.
+     * @return bool|WP_REST_Response True if valid, error response if invalid.
+     */
+    private function validate_bearer_token($raw_token) {
+        $token_data = \Royal_MCP\OAuth\Token_Store::validate_token($raw_token);
+
+        if (!$token_data) {
+            $response = new \WP_REST_Response([
+                'jsonrpc' => '2.0',
+                'error' => [
+                    'code' => -32600,
+                    'message' => 'Invalid or expired access token.',
+                ],
+            ], 401);
+            $resource_metadata_url = home_url( '/.well-known/oauth-protected-resource' );
+            $response->header('WWW-Authenticate', 'Bearer error="invalid_token", resource_metadata="' . $resource_metadata_url . '"');
+            return $response;
+        }
+
+        // Set the WordPress user context so downstream permission checks work.
+        wp_set_current_user((int) $token_data['user_id']);
 
         return true;
     }
@@ -385,7 +442,7 @@ class Server {
         $response = new \WP_REST_Response(null, 204);
         $response->header('Access-Control-Allow-Origin', '*');
         $response->header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-        $response->header('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id, X-Royal-MCP-API-Key');
+        $response->header('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, Mcp-Session-Id, X-Royal-MCP-API-Key');
         $response->header('Access-Control-Max-Age', '86400');
         return $response;
     }
@@ -488,7 +545,7 @@ class Server {
 
         // For initialize requests, require API key authentication
         if ($method === 'initialize') {
-            $auth_check = $this->validate_api_key($request);
+            $auth_check = $this->validate_auth($request);
             if ($auth_check !== true) {
                 return $auth_check;
             }

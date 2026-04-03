@@ -4,7 +4,7 @@ Donate link: https://www.royalplugins.com
 Tags: mcp, ai wordpress, claude wordpress, woocommerce ai, wordpress ai integration
 Requires at least: 5.8
 Tested up to: 6.9
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -185,8 +185,24 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 3. Activity log showing authenticated MCP requests
 4. Claude Desktop MCP connector setup
 5. WooCommerce product management via Claude
+6. OAuth consent screen for Claude Desktop connector
 
 == Changelog ==
+
+= 1.4.0 =
+* New: OAuth 2.0 authorization server — Claude Desktop's "Add Connector" flow now works natively
+* New: Dynamic Client Registration (RFC 7591) for seamless MCP client onboarding
+* New: PKCE-secured authorization code flow per MCP spec (2025-03-26)
+* New: Token refresh with automatic rotation for long-lived sessions
+* New: WordPress login integration — consent screen after authentication
+* New: Metadata discovery endpoint at /.well-known/oauth-authorization-server
+* New: Daily cleanup of expired OAuth tokens via scheduled event
+* Improved: MCP endpoint now accepts both Bearer tokens and API key authentication
+* Improved: CORS headers include Authorization for OAuth-based clients
+* Security: Access tokens stored as SHA-256 hashes (never stored in plain text)
+* Security: Authorization codes are single-use with 10-minute expiry
+* Security: PKCE (S256) required for all authorization requests
+* Security: Redirect URI validation enforces localhost or HTTPS only
 
 = 1.3.0 =
 * New: WooCommerce integration — 9 MCP tools for products, orders, customers, and store stats (auto-detected)

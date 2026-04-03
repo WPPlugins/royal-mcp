@@ -429,6 +429,10 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
                             <li><?php esc_html_e('Paste the Remote MCP Server URL from above', 'royal-mcp'); ?></li>
                             <li><?php esc_html_e('Click "Add" to save the connector', 'royal-mcp'); ?></li>
                         </ol>
+                        <div class="notice notice-warning inline" style="margin-top: 12px;">
+                            <p><strong><?php esc_html_e('Cloudflare Users:', 'royal-mcp'); ?></strong>
+                            <?php esc_html_e('If you use Cloudflare, you must turn off "Block AI Bots" in Security settings. This setting blocks Anthropic\'s MCP backend requests and prevents the connector from completing. This is enabled by default on new Cloudflare domains.', 'royal-mcp'); ?></p>
+                        </div>
                     </div>
                 </div>
             </div>

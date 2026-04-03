@@ -3,7 +3,7 @@
  * Plugin Name: Royal MCP
  * Plugin URI: https://royalplugins.com/support/royal-mcp/
  * Description: Integrate Model Context Protocol (MCP) servers with WordPress to enable LLM interactions with your site
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Royal Plugins
  * Author URI: https://www.royalplugins.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('ROYAL_MCP_VERSION', '1.3.0');
+define('ROYAL_MCP_VERSION', '1.4.0');
 define('ROYAL_MCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ROYAL_MCP_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ROYAL_MCP_PLUGIN_FILE', __FILE__);
@@ -68,6 +68,14 @@ class Royal_MCP_Plugin {
         add_action('rest_api_init', [$this, 'register_rest_routes']);
         add_action('rest_api_init', [$this, 'register_mcp_endpoint']);
 
+        // OAuth 2.0 endpoints (served at domain root, not under /wp-json/).
+        add_action('init', [$this, 'register_oauth_rewrites']);
+        add_filter('query_vars', [$this, 'register_oauth_query_vars']);
+        add_action('parse_request', [$this, 'handle_oauth_request']);
+
+        // Scheduled token cleanup.
+        add_action('royal_mcp_token_cleanup', [Royal_MCP\OAuth\Token_Store::class, 'cleanup_expired']);
+
         // Add plugin action links (Settings, Docs)
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'add_action_links']);
     }
@@ -87,6 +95,9 @@ class Royal_MCP_Plugin {
         // Create necessary database tables and options
         $this->create_tables();
 
+        // Create OAuth tables.
+        Royal_MCP\OAuth\Token_Store::create_tables();
+
         // Set default options
         add_option('royal_mcp_settings', [
             'enabled' => false,
@@ -95,11 +106,22 @@ class Royal_MCP_Plugin {
             'api_key' => wp_generate_password(32, false),
         ]);
 
+        // Register OAuth rewrite rules before flushing.
+        $this->register_oauth_rewrites();
+
         // Flush rewrite rules
         flush_rewrite_rules();
+
+        // Schedule daily token cleanup.
+        if ( ! wp_next_scheduled( 'royal_mcp_token_cleanup' ) ) {
+            wp_schedule_event( time(), 'daily', 'royal_mcp_token_cleanup' );
+        }
     }
 
     public function deactivate() {
+        // Clear scheduled events.
+        wp_clear_scheduled_hook( 'royal_mcp_token_cleanup' );
+
         // Flush rewrite rules
         flush_rewrite_rules();
     }
@@ -127,6 +149,55 @@ class Royal_MCP_Plugin {
         dbDelta($sql);
     }
 
+    /* ------------------------------------------------------------------
+     *  OAuth 2.0 rewrite rules & request handling
+     * ----------------------------------------------------------------*/
+
+    /**
+     * Register rewrite rules for OAuth endpoints at domain root.
+     */
+    public function register_oauth_rewrites() {
+        add_rewrite_rule( '\.well-known/oauth-protected-resource(/.*)?$', 'index.php?royal_mcp_oauth=protected_resource', 'top' );
+        add_rewrite_rule( '\.well-known/oauth-authorization-server$', 'index.php?royal_mcp_oauth=metadata', 'top' );
+        add_rewrite_rule( 'authorize$', 'index.php?royal_mcp_oauth=authorize', 'top' );
+        add_rewrite_rule( 'token$', 'index.php?royal_mcp_oauth=token', 'top' );
+        add_rewrite_rule( 'register$', 'index.php?royal_mcp_oauth=register', 'top' );
+    }
+
+    /**
+     * Register the query variable used by OAuth rewrite rules.
+     */
+    public function register_oauth_query_vars( $vars ) {
+        $vars[] = 'royal_mcp_oauth';
+        return $vars;
+    }
+
+    /**
+     * Intercept requests that match OAuth rewrite rules and dispatch to OAuth\Server.
+     */
+    public function handle_oauth_request( $wp ) {
+        if ( empty( $wp->query_vars['royal_mcp_oauth'] ) ) {
+            return;
+        }
+
+        // Only handle OAuth if plugin is enabled (allow metadata always for discovery).
+        $action = sanitize_text_field( $wp->query_vars['royal_mcp_oauth'] );
+        if ( 'metadata' !== $action ) {
+            $settings = get_option( 'royal_mcp_settings', [] );
+            if ( empty( $settings['enabled'] ) ) {
+                status_header( 503 );
+                header( 'Content-Type: application/json' );
+                echo wp_json_encode( [ 'error' => 'server_error', 'error_description' => 'Royal MCP is currently disabled.' ] );
+                exit;
+            }
+        }
+
+        $oauth_server = new Royal_MCP\OAuth\Server();
+        $oauth_server->dispatch( $action );
+        // dispatch() calls exit, but just in case:
+        exit;
+    }
+
     public function init() {
         // Text domain is automatically loaded by WordPress 4.6+ for plugins hosted on WordPress.org
         // No need to call load_plugin_textdomain() manually
@@ -151,6 +222,14 @@ class Royal_MCP_Plugin {
         // Authentication is handled inside handlers via session management and Origin validation.
         // See Server::validate_origin() for security controls.
         register_rest_route('royal-mcp/v1', '/mcp', [
+            'methods' => ['GET', 'POST', 'DELETE', 'OPTIONS'],
+            'callback' => [$server, 'handle_mcp'],
+            'permission_callback' => '__return_true', // Intentionally public - auth handled in callback
+        ]);
+
+        // Also register at namespace root path — Claude Desktop may post to /wp-json/royal-mcp/v1
+        // when it strips the last path segment from the configured MCP URL.
+        register_rest_route('royal-mcp', '/v1', [
             'methods' => ['GET', 'POST', 'DELETE', 'OPTIONS'],
             'callback' => [$server, 'handle_mcp'],
             'permission_callback' => '__return_true', // Intentionally public - auth handled in callback
