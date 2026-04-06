@@ -3,8 +3,8 @@ Contributors: royalpluginsteam
 Donate link: https://www.royalplugins.com
 Tags: mcp, ai wordpress, claude wordpress, woocommerce ai, wordpress ai integration
 Requires at least: 5.8
-Tested up to: 6.9
-Stable tag: 1.4.0
+Tested up to: 7.0
+Stable tag: 1.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -189,6 +189,11 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 
 == Changelog ==
 
+= 1.4.1 =
+* Fix: Resolved fatal error during activation on WordPress 7.0 RC ("Class Token_Store not found")
+* Fix: Fully qualified namespace references for WP 7.0 compatibility
+* Tested: WordPress 7.0 RC2 compatibility verified
+
 = 1.4.0 =
 * New: OAuth 2.0 authorization server — Claude Desktop's "Add Connector" flow now works natively
 * New: Dynamic Client Registration (RFC 7591) for seamless MCP client onboarding
@@ -222,7 +227,7 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 * Fixed: Text domain changed from 'wp-royal-mcp' to 'royal-mcp' to match plugin slug
 * Fixed: Menu slugs updated for WP.org compliance
 * Improved: REST API permission callbacks include explanatory comments for reviewers
-* Compatibility: Tested up to WordPress 6.9
+* Compatibility: Tested up to WordPress 7.0
 
 = 1.2.2 =
 * Added: Documentation link on Plugins page (Settings | Documentation)

@@ -3,7 +3,7 @@
  * Plugin Name: Royal MCP
  * Plugin URI: https://royalplugins.com/support/royal-mcp/
  * Description: Integrate Model Context Protocol (MCP) servers with WordPress to enable LLM interactions with your site
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: Royal Plugins
  * Author URI: https://www.royalplugins.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('ROYAL_MCP_VERSION', '1.4.0');
+define('ROYAL_MCP_VERSION', '1.4.1');
 define('ROYAL_MCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ROYAL_MCP_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ROYAL_MCP_PLUGIN_FILE', __FILE__);
@@ -74,7 +74,7 @@ class Royal_MCP_Plugin {
         add_action('parse_request', [$this, 'handle_oauth_request']);
 
         // Scheduled token cleanup.
-        add_action('royal_mcp_token_cleanup', [Royal_MCP\OAuth\Token_Store::class, 'cleanup_expired']);
+        add_action('royal_mcp_token_cleanup', [\Royal_MCP\OAuth\Token_Store::class, 'cleanup_expired']);
 
         // Add plugin action links (Settings, Docs)
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'add_action_links']);
@@ -96,7 +96,16 @@ class Royal_MCP_Plugin {
         $this->create_tables();
 
         // Create OAuth tables.
-        Royal_MCP\OAuth\Token_Store::create_tables();
+        if ( class_exists( '\Royal_MCP\OAuth\Token_Store' ) ) {
+            \Royal_MCP\OAuth\Token_Store::create_tables();
+        } else {
+            // Force-load if autoloader hasn't fired yet (WP 7.0+ activation flow)
+            $token_store_file = ROYAL_MCP_PLUGIN_DIR . 'includes/OAuth/Token_Store.php';
+            if ( file_exists( $token_store_file ) ) {
+                require_once $token_store_file;
+                \Royal_MCP\OAuth\Token_Store::create_tables();
+            }
+        }
 
         // Set default options
         add_option('royal_mcp_settings', [
