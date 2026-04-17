@@ -296,11 +296,12 @@ class Server {
      *
      * @param string $session_id The session ID to store
      */
-    private function store_session($session_id) {
-        // Store session with 1 hour expiry
+    private function store_session($session_id, $auth_fingerprint = '') {
+        // Store session with 1 hour expiry, bound to auth credentials
         set_transient('royal_mcp_session_' . $session_id, [
             'created' => time(),
             'last_event_id' => 0,
+            'auth_fingerprint' => $auth_fingerprint,
         ], HOUR_IN_SECONDS);
     }
 
@@ -315,11 +316,12 @@ class Server {
 
     private function get_tools() {
         $tools = [
-            // Posts
-            ['name' => 'wp_get_posts', 'description' => 'Get WordPress posts', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer', 'description' => 'Number of posts (max 100)'], 'search' => ['type' => 'string', 'description' => 'Search term'], 'status' => ['type' => 'string', 'description' => 'Post status (publish, draft, etc)']]]],
-            ['name' => 'wp_get_post', 'description' => 'Get single post by ID', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer', 'description' => 'Post ID']], 'required' => ['id']]],
-            ['name' => 'wp_create_post', 'description' => 'Create new post', 'inputSchema' => ['type' => 'object', 'properties' => ['title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string', 'enum' => ['publish', 'draft']], 'excerpt' => ['type' => 'string'], 'categories' => ['type' => 'array', 'items' => ['type' => 'integer']]], 'required' => ['title', 'content']]],
-            ['name' => 'wp_update_post', 'description' => 'Update existing post', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string'], 'excerpt' => ['type' => 'string']], 'required' => ['id']]],
+            // Posts (supports custom post types)
+            ['name' => 'wp_get_posts', 'description' => 'Get WordPress posts (supports custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer', 'description' => 'Number of posts (max 100)'], 'search' => ['type' => 'string', 'description' => 'Search term'], 'status' => ['type' => 'string', 'description' => 'Post status (publish, draft, etc)'], 'post_type' => ['type' => 'string', 'description' => 'Post type slug (default: post). Use wp_get_post_types to discover available types']]]],
+            ['name' => 'wp_get_post', 'description' => 'Get single post by ID (any post type)', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer', 'description' => 'Post ID']], 'required' => ['id']]],
+            ['name' => 'wp_create_post', 'description' => 'Create new post (supports custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => ['title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string', 'enum' => ['publish', 'draft']], 'excerpt' => ['type' => 'string'], 'categories' => ['type' => 'array', 'items' => ['type' => 'integer']], 'post_type' => ['type' => 'string', 'description' => 'Post type slug (default: post)']], 'required' => ['title', 'content']]],
+            ['name' => 'wp_update_post', 'description' => 'Update existing post (any post type)', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string'], 'excerpt' => ['type' => 'string']], 'required' => ['id']]],
+            ['name' => 'wp_get_post_types', 'description' => 'Get all registered public post types (including custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
             ['name' => 'wp_delete_post', 'description' => 'Delete post', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'force' => ['type' => 'boolean', 'description' => 'Skip trash and permanently delete']], 'required' => ['id']]],
             ['name' => 'wp_count_posts', 'description' => 'Get post counts by status', 'inputSchema' => ['type' => 'object', 'properties' => ['post_type' => ['type' => 'string', 'description' => 'Post type (post, page, etc)']]]],
 
@@ -452,6 +454,12 @@ class Server {
      * Per MCP spec: Opens SSE stream for server notifications
      */
     private function handle_get_stream($request) {
+        // Authenticate before any session logic.
+        $auth_check = $this->validate_auth($request);
+        if ($auth_check !== true) {
+            return $auth_check;
+        }
+
         $session_id = $request->get_header('Mcp-Session-Id');
         $accept = $request->get_header('Accept');
 
@@ -543,13 +551,14 @@ class Server {
         // Get session ID from header
         $session_id = $request->get_header('Mcp-Session-Id');
 
-        // For initialize requests, require API key authentication
-        if ($method === 'initialize') {
-            $auth_check = $this->validate_auth($request);
-            if ($auth_check !== true) {
-                return $auth_check;
-            }
+        // Authenticate EVERY request — API key or Bearer token required.
+        $auth_check = $this->validate_auth($request);
+        if ($auth_check !== true) {
+            return $auth_check;
         }
+
+        // Build auth fingerprint to bind sessions to credentials.
+        $auth_fingerprint = $this->build_auth_fingerprint($request);
 
         // For non-initialize requests, validate session
         if ($method !== 'initialize') {
@@ -588,6 +597,19 @@ class Server {
                     ],
                 ], 404);
             }
+
+            // Verify session is bound to the same credentials.
+            $session_data = get_transient('royal_mcp_session_' . $session_id);
+            if (!empty($session_data['auth_fingerprint']) && !hash_equals($session_data['auth_fingerprint'], $auth_fingerprint)) {
+                return $this->json_response([
+                    'jsonrpc' => '2.0',
+                    'id' => $id,
+                    'error' => [
+                        'code' => -32600,
+                        'message' => 'Session credentials mismatch. Please re-initialize.',
+                    ],
+                ], 403);
+            }
         }
 
         // Process the method
@@ -596,8 +618,8 @@ class Server {
         // For initialize, generate and return session ID
         if ($method === 'initialize' && $result && isset($result['result'])) {
             $new_session_id = $this->generate_session_id();
-            // Store the session
-            $this->store_session($new_session_id);
+            // Store the session bound to the authenticated credentials
+            $this->store_session($new_session_id, $auth_fingerprint);
             $response = $this->json_response($result, 200);
             $response->header('Mcp-Session-Id', $new_session_id);
             return $response;
@@ -616,6 +638,12 @@ class Server {
      * Per MCP spec: Client SHOULD send DELETE to explicitly terminate session
      */
     private function handle_delete_session($request) {
+        // Authenticate before allowing session termination.
+        $auth_check = $this->validate_auth($request);
+        if ($auth_check !== true) {
+            return $auth_check;
+        }
+
         $session_id = $request->get_header('Mcp-Session-Id');
 
         if (empty($session_id)) {
@@ -646,6 +674,27 @@ class Server {
         $response = new \WP_REST_Response(null, 200);
         $response->header('Access-Control-Allow-Origin', '*');
         return $response;
+    }
+
+    /**
+     * Build a fingerprint from the request's auth credentials.
+     * Used to bind sessions to the original authenticator.
+     *
+     * @param \WP_REST_Request $request The request object.
+     * @return string SHA-256 hash of the credential.
+     */
+    private function build_auth_fingerprint($request) {
+        $auth_header = $request->get_header('Authorization');
+        if (!empty($auth_header) && stripos($auth_header, 'Bearer ') === 0) {
+            return hash('sha256', 'bearer:' . substr($auth_header, 7));
+        }
+
+        $api_key = $request->get_header('X-Royal-MCP-API-Key');
+        if (!empty($api_key)) {
+            return hash('sha256', 'apikey:' . $api_key);
+        }
+
+        return '';
     }
 
     /**
@@ -775,6 +824,12 @@ class Server {
                     'numberposts' => min(intval($args['per_page'] ?? 10), 100),
                     's' => sanitize_text_field($args['search'] ?? ''),
                 ];
+                if (!empty($args['post_type'])) {
+                    $pt = sanitize_text_field($args['post_type']);
+                    $pto = get_post_type_object($pt);
+                    if (!$pto || !$pto->public) throw new \Exception('Invalid or non-public post type: ' . esc_html($pt));
+                    $query_args['post_type'] = $pt;
+                }
                 if (!empty($args['status'])) $query_args['post_status'] = sanitize_text_field($args['status']);
                 $posts = get_posts($query_args);
                 return array_map(function($p) {
@@ -783,6 +838,7 @@ class Server {
                         'title' => $p->post_title,
                         'excerpt' => wp_trim_words($p->post_content, 50),
                         'status' => $p->post_status,
+                        'type' => $p->post_type,
                         'url' => get_permalink($p),
                         'date' => $p->post_date,
                     ];
@@ -797,6 +853,7 @@ class Server {
                     'content' => $post->post_content,
                     'excerpt' => $post->post_excerpt,
                     'status' => $post->post_status,
+                    'type' => $post->post_type,
                     'url' => get_permalink($post),
                     'date' => $post->post_date,
                     'modified' => $post->post_modified,
@@ -804,17 +861,20 @@ class Server {
                 ];
 
             case 'wp_create_post':
+                $post_type = sanitize_text_field($args['post_type'] ?? 'post');
+                $pto = get_post_type_object($post_type);
+                if (!$pto || !$pto->public) throw new \Exception('Invalid or non-public post type: ' . esc_html($post_type));
                 $post_data = [
                     'post_title' => sanitize_text_field($args['title']),
                     'post_content' => wp_kses_post($args['content']),
                     'post_status' => in_array($args['status'] ?? 'draft', ['publish', 'draft']) ? $args['status'] : 'draft',
-                    'post_type' => 'post',
+                    'post_type' => $post_type,
                 ];
                 if (!empty($args['excerpt'])) $post_data['post_excerpt'] = sanitize_text_field($args['excerpt']);
                 if (!empty($args['categories'])) $post_data['post_category'] = array_map('intval', $args['categories']);
                 $post_id = wp_insert_post($post_data);
                 if (is_wp_error($post_id)) throw new \Exception(esc_html($post_id->get_error_message()));
-                return ['id' => $post_id, 'message' => 'Post created successfully', 'url' => get_permalink($post_id)];
+                return ['id' => $post_id, 'message' => ucfirst($post_type) . ' created successfully', 'url' => get_permalink($post_id)];
 
             case 'wp_update_post':
                 $data = ['ID' => intval($args['id'])];
@@ -836,6 +896,19 @@ class Server {
                 $type = sanitize_text_field($args['post_type'] ?? 'post');
                 $counts = wp_count_posts($type);
                 return (array) $counts;
+
+            case 'wp_get_post_types':
+                $types = get_post_types(['public' => true], 'objects');
+                return array_values(array_map(function($pt) {
+                    return [
+                        'name' => $pt->name,
+                        'label' => $pt->label,
+                        'description' => $pt->description,
+                        'hierarchical' => $pt->hierarchical,
+                        'has_archive' => (bool) $pt->has_archive,
+                        'supports' => array_keys(array_filter(get_all_post_type_supports($pt->name))),
+                    ];
+                }, $types));
 
             // ==================== PAGES ====================
             case 'wp_get_pages':

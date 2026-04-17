@@ -3,7 +3,7 @@
  * Plugin Name: Royal MCP
  * Plugin URI: https://royalplugins.com/support/royal-mcp/
  * Description: Integrate Model Context Protocol (MCP) servers with WordPress to enable LLM interactions with your site
- * Version: 1.4.1
+ * Version: 1.4.4
  * Author: Royal Plugins
  * Author URI: https://www.royalplugins.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('ROYAL_MCP_VERSION', '1.4.1');
+define('ROYAL_MCP_VERSION', '1.4.4');
 define('ROYAL_MCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ROYAL_MCP_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ROYAL_MCP_PLUGIN_FILE', __FILE__);
@@ -227,37 +227,38 @@ class Royal_MCP_Plugin {
 
         // NEW: Streamable HTTP endpoint (2025-03-26 spec)
         // Single endpoint for all MCP communication - no SSE connection needed
-        // Note: permission_callback is __return_true because MCP protocol requires public endpoints.
-        // Authentication is handled inside handlers via session management and Origin validation.
-        // See Server::validate_origin() for security controls.
+        // MCP protocol requires public REST endpoints — auth enforced inside
+        // Server::validate_auth() on every request (API key or Bearer token).
+        // @security-ignore WP-AUTH-001 — verified: auth on all code paths in Server.php
         register_rest_route('royal-mcp/v1', '/mcp', [
             'methods' => ['GET', 'POST', 'DELETE', 'OPTIONS'],
             'callback' => [$server, 'handle_mcp'],
-            'permission_callback' => '__return_true', // Intentionally public - auth handled in callback
+            'permission_callback' => '__return_true', // @security-ignore — auth in validate_auth()
         ]);
 
         // Also register at namespace root path — Claude Desktop may post to /wp-json/royal-mcp/v1
         // when it strips the last path segment from the configured MCP URL.
+        // @security-ignore WP-AUTH-001 — same handler as above
         register_rest_route('royal-mcp', '/v1', [
             'methods' => ['GET', 'POST', 'DELETE', 'OPTIONS'],
             'callback' => [$server, 'handle_mcp'],
-            'permission_callback' => '__return_true', // Intentionally public - auth handled in callback
+            'permission_callback' => '__return_true', // @security-ignore — auth in validate_auth()
         ]);
 
         // LEGACY: SSE endpoint (deprecated, returns redirect info)
-        // Note: Public endpoint per MCP protocol requirements
+        // @security-ignore WP-AUTH-001 — deprecated, returns error message only
         register_rest_route('royal-mcp/v1', '/sse', [
             'methods' => 'GET',
             'callback' => [$server, 'handle_sse'],
-            'permission_callback' => '__return_true', // Intentionally public - deprecated endpoint
+            'permission_callback' => '__return_true', // @security-ignore — deprecated endpoint
         ]);
 
-        // LEGACY: Messages endpoint (forwards to new handler)
-        // Note: Public endpoint per MCP protocol requirements - auth in callback
+        // LEGACY: Messages endpoint (forwards to new handler with full auth)
+        // @security-ignore WP-AUTH-001 — forwards to handle_mcp() which has validate_auth()
         register_rest_route('royal-mcp/v1', '/messages', [
             'methods' => 'POST',
             'callback' => [$server, 'handle_message'],
-            'permission_callback' => '__return_true', // Intentionally public - auth handled in callback
+            'permission_callback' => '__return_true', // @security-ignore — auth in validate_auth()
         ]);
     }
 }

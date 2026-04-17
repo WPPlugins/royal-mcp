@@ -4,7 +4,7 @@ Donate link: https://www.royalplugins.com
 Tags: mcp, ai wordpress, claude wordpress, woocommerce ai, wordpress ai integration
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.1
+Stable tag: 1.4.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -188,6 +188,22 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 6. OAuth consent screen for Claude Desktop connector
 
 == Changelog ==
+
+= 1.4.4 =
+* Feature: Custom post type support — wp_get_posts and wp_create_post now accept a post_type parameter
+* Feature: New wp_get_post_types tool discovers all registered public post types on the site
+* Enhancement: wp_get_post and wp_get_posts responses now include the post type field
+* Enhancement: Post type validation ensures only public post types can be queried or created
+
+= 1.4.3 =
+* Security: Fixed broken access control on MCP REST API endpoints (reported by Alexis Lafontaine via Patchstack)
+* Security: All MCP tool calls now require authenticated API key or OAuth Bearer token
+* Security: Removed reliance on Origin header as a security control
+
+= 1.4.2 =
+* Security: Enforce authentication on every MCP request, not just session initialization
+* Security: Bind MCP sessions to authenticated credentials to prevent session hijacking
+* Security: Add authentication to GET stream and DELETE session endpoints
 
 = 1.4.1 =
 * Fix: Resolved fatal error during activation on WordPress 7.0 RC ("Class Token_Store not found")
