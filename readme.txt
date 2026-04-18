@@ -4,14 +4,17 @@ Donate link: https://www.royalplugins.com
 Tags: mcp, ai wordpress, claude wordpress, woocommerce ai, wordpress ai integration
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Preview-On-WordPress-Playground: yes
 
 The security-first MCP server for WordPress. Connect Claude, ChatGPT, and Gemini with API key auth, rate limiting, and activity logging.
 
 == Description ==
+
+https://youtu.be/8Wbr0ReLpok
 
 Royal MCP is a security-first Model Context Protocol (MCP) server for WordPress. It gives AI platforms like Claude, ChatGPT, and Google Gemini structured access to your WordPress content — with authentication, rate limiting, and audit logging that most MCP implementations skip entirely.
 
@@ -188,6 +191,10 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 6. OAuth consent screen for Claude Desktop connector
 
 == Changelog ==
+
+= 1.4.5 =
+* New: WordPress Playground live preview — click "Live Preview" on the plugin listing to try the Royal MCP settings page and activity log in a browser sandbox with demo API key and sample log entries pre-seeded.
+* New: Video walkthrough embedded on the plugin listing page.
 
 = 1.4.4 =
 * Feature: Custom post type support — wp_get_posts and wp_create_post now accept a post_type parameter
