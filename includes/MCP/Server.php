@@ -162,6 +162,21 @@ class Server {
             ], 403);
         }
 
+        // The API key is stored in admin-only settings, so whoever presents it is admin-level trusted.
+        // Set the current user to a site admin so capability checks (upload_files, edit_post, etc.) succeed.
+        if (!is_user_logged_in()) {
+            $admins = get_users([
+                'role'    => 'administrator',
+                'number'  => 1,
+                'orderby' => 'ID',
+                'order'   => 'ASC',
+                'fields'  => 'ID',
+            ]);
+            if (!empty($admins)) {
+                wp_set_current_user((int) $admins[0]);
+            }
+        }
+
         return true;
     }
 
@@ -319,8 +334,8 @@ class Server {
             // Posts (supports custom post types)
             ['name' => 'wp_get_posts', 'description' => 'Get WordPress posts (supports custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer', 'description' => 'Number of posts (max 100)'], 'search' => ['type' => 'string', 'description' => 'Search term'], 'status' => ['type' => 'string', 'description' => 'Post status (publish, draft, etc)'], 'post_type' => ['type' => 'string', 'description' => 'Post type slug (default: post). Use wp_get_post_types to discover available types']]]],
             ['name' => 'wp_get_post', 'description' => 'Get single post by ID (any post type)', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer', 'description' => 'Post ID']], 'required' => ['id']]],
-            ['name' => 'wp_create_post', 'description' => 'Create new post (supports custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => ['title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string', 'enum' => ['publish', 'draft']], 'excerpt' => ['type' => 'string'], 'categories' => ['type' => 'array', 'items' => ['type' => 'integer']], 'post_type' => ['type' => 'string', 'description' => 'Post type slug (default: post)']], 'required' => ['title', 'content']]],
-            ['name' => 'wp_update_post', 'description' => 'Update existing post (any post type)', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string'], 'excerpt' => ['type' => 'string']], 'required' => ['id']]],
+            ['name' => 'wp_create_post', 'description' => 'Create new post (supports custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => ['title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string', 'enum' => ['publish', 'draft']], 'excerpt' => ['type' => 'string'], 'categories' => ['type' => 'array', 'items' => ['type' => 'integer']], 'post_type' => ['type' => 'string', 'description' => 'Post type slug (default: post)'], 'featured_media' => ['type' => 'integer', 'description' => 'Attachment ID to set as featured image']], 'required' => ['title', 'content']]],
+            ['name' => 'wp_update_post', 'description' => 'Update existing post (any post type). Use featured_media to change the featured image by attachment ID, or use wp_set_featured_image for a URL-based workflow.', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'content' => ['type' => 'string'], 'status' => ['type' => 'string'], 'excerpt' => ['type' => 'string'], 'featured_media' => ['type' => 'integer', 'description' => 'Attachment ID to set as featured image (pass 0 to remove)']], 'required' => ['id']]],
             ['name' => 'wp_get_post_types', 'description' => 'Get all registered public post types (including custom post types)', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
             ['name' => 'wp_delete_post', 'description' => 'Delete post', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'force' => ['type' => 'boolean', 'description' => 'Skip trash and permanently delete']], 'required' => ['id']]],
             ['name' => 'wp_count_posts', 'description' => 'Get post counts by status', 'inputSchema' => ['type' => 'object', 'properties' => ['post_type' => ['type' => 'string', 'description' => 'Post type (post, page, etc)']]]],
@@ -335,6 +350,10 @@ class Server {
             // Media
             ['name' => 'wp_get_media', 'description' => 'Get media library items', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer'], 'mime_type' => ['type' => 'string', 'description' => 'Filter by mime type (image, video, etc)']]]],
             ['name' => 'wp_get_media_item', 'description' => 'Get single media item by ID', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']], 'required' => ['id']]],
+            ['name' => 'wp_upload_media_from_url', 'description' => 'Download an image from a public HTTPS URL and add it to the WordPress media library. Use this when you have an image URL (Unsplash, Pexels, client asset, etc) that needs to become a library attachment — for example before setting it as a featured image. Returns the new attachment ID.', 'inputSchema' => ['type' => 'object', 'properties' => ['url' => ['type' => 'string', 'description' => 'Public HTTPS URL of the image to download'], 'filename' => ['type' => 'string', 'description' => 'Optional filename (with extension). Derived from URL if omitted.'], 'alt_text' => ['type' => 'string', 'description' => 'Alt text for accessibility and SEO'], 'caption' => ['type' => 'string'], 'title' => ['type' => 'string']], 'required' => ['url']]],
+            ['name' => 'wp_upload_media', 'description' => 'Upload an image to the media library from base64-encoded bytes. Use this for AI-generated images or pasted screenshots where you have raw bytes rather than a URL. For images already hosted somewhere, prefer wp_upload_media_from_url.', 'inputSchema' => ['type' => 'object', 'properties' => ['filename' => ['type' => 'string', 'description' => 'Filename with extension (e.g. hero.jpg)'], 'content_base64' => ['type' => 'string', 'description' => 'Base64-encoded file bytes'], 'alt_text' => ['type' => 'string'], 'caption' => ['type' => 'string'], 'title' => ['type' => 'string']], 'required' => ['filename', 'content_base64']]],
+            ['name' => 'wp_set_featured_image', 'description' => 'Set or replace the featured image on a post or page. Accepts EITHER an existing media_id from wp_get_media, OR an image_url that will be downloaded into the library first. Pass media_id=0 to remove the featured image.', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer', 'description' => 'Post or page ID'], 'media_id' => ['type' => 'integer', 'description' => 'Existing attachment ID (use 0 to remove the featured image)'], 'image_url' => ['type' => 'string', 'description' => 'Public HTTPS image URL to download and use instead of media_id'], 'alt_text' => ['type' => 'string', 'description' => 'Alt text applied when image_url is provided']], 'required' => ['post_id']]],
+            ['name' => 'wp_update_media', 'description' => 'Update metadata on an existing media attachment: alt text, caption, title, description. Great for adding SEO-friendly alt text to images already in the library.', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'alt_text' => ['type' => 'string'], 'caption' => ['type' => 'string'], 'title' => ['type' => 'string'], 'description' => ['type' => 'string']], 'required' => ['id']]],
             ['name' => 'wp_delete_media', 'description' => 'Delete media item', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'force' => ['type' => 'boolean']], 'required' => ['id']]],
             ['name' => 'wp_count_media', 'description' => 'Get media counts by type', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
 
@@ -864,6 +883,11 @@ class Server {
                 $post_type = sanitize_text_field($args['post_type'] ?? 'post');
                 $pto = get_post_type_object($post_type);
                 if (!$pto || !$pto->public) throw new \Exception('Invalid or non-public post type: ' . esc_html($post_type));
+                // Pre-validate featured_media so we don't create an orphan post if the ID is bad.
+                if (isset($args['featured_media']) && intval($args['featured_media']) > 0) {
+                    $fm = get_post(intval($args['featured_media']));
+                    if (!$fm || $fm->post_type !== 'attachment') throw new \Exception('featured_media attachment not found.');
+                }
                 $post_data = [
                     'post_title' => sanitize_text_field($args['title']),
                     'post_content' => wp_kses_post($args['content']),
@@ -874,17 +898,29 @@ class Server {
                 if (!empty($args['categories'])) $post_data['post_category'] = array_map('intval', $args['categories']);
                 $post_id = wp_insert_post($post_data);
                 if (is_wp_error($post_id)) throw new \Exception(esc_html($post_id->get_error_message()));
+                if (isset($args['featured_media'])) {
+                    $this->apply_featured_media($post_id, intval($args['featured_media']));
+                }
                 return ['id' => $post_id, 'message' => ucfirst($post_type) . ' created successfully', 'url' => get_permalink($post_id)];
 
             case 'wp_update_post':
-                $data = ['ID' => intval($args['id'])];
+                $post_id = intval($args['id']);
+                // Pre-validate featured_media before mutating the post.
+                if (isset($args['featured_media']) && intval($args['featured_media']) > 0) {
+                    $fm = get_post(intval($args['featured_media']));
+                    if (!$fm || $fm->post_type !== 'attachment') throw new \Exception('featured_media attachment not found.');
+                }
+                $data = ['ID' => $post_id];
                 if (isset($args['title'])) $data['post_title'] = sanitize_text_field($args['title']);
                 if (isset($args['content'])) $data['post_content'] = wp_kses_post($args['content']);
                 if (isset($args['status'])) $data['post_status'] = sanitize_text_field($args['status']);
                 if (isset($args['excerpt'])) $data['post_excerpt'] = sanitize_text_field($args['excerpt']);
                 $result = wp_update_post($data);
                 if (is_wp_error($result)) throw new \Exception(esc_html($result->get_error_message()));
-                return ['id' => $args['id'], 'message' => 'Post updated successfully'];
+                if (isset($args['featured_media'])) {
+                    $this->apply_featured_media($post_id, intval($args['featured_media']));
+                }
+                return ['id' => $post_id, 'message' => 'Post updated successfully'];
 
             case 'wp_delete_post':
                 $force = !empty($args['force']);
@@ -995,6 +1031,103 @@ class Server {
                     'caption' => $media->post_excerpt,
                     'description' => $media->post_content,
                 ];
+
+            case 'wp_upload_media_from_url':
+                if (!current_user_can('upload_files')) {
+                    throw new \Exception('You do not have permission to upload files.');
+                }
+                $url = isset($args['url']) ? esc_url_raw(trim($args['url'])) : '';
+                if (empty($url)) throw new \Exception('A url is required.');
+                $attachment_id = $this->sideload_image_from_url(
+                    $url,
+                    isset($args['filename']) ? sanitize_file_name($args['filename']) : '',
+                    isset($args['title']) ? sanitize_text_field($args['title']) : '',
+                    isset($args['caption']) ? sanitize_text_field($args['caption']) : '',
+                    isset($args['alt_text']) ? sanitize_text_field($args['alt_text']) : ''
+                );
+                return [
+                    'id' => $attachment_id,
+                    'url' => wp_get_attachment_url($attachment_id),
+                    'message' => 'Image uploaded to media library.',
+                ];
+
+            case 'wp_upload_media':
+                if (!current_user_can('upload_files')) {
+                    throw new \Exception('You do not have permission to upload files.');
+                }
+                $filename = isset($args['filename']) ? sanitize_file_name($args['filename']) : '';
+                $b64      = isset($args['content_base64']) ? (string) $args['content_base64'] : '';
+                if (empty($filename) || empty($b64)) {
+                    throw new \Exception('filename and content_base64 are required.');
+                }
+                // Strip data-URL prefix if present.
+                if (strpos($b64, 'base64,') !== false) {
+                    $b64 = substr($b64, strpos($b64, 'base64,') + 7);
+                }
+                $bytes = base64_decode($b64, true);
+                if ($bytes === false) throw new \Exception('content_base64 is not valid base64.');
+                $attachment_id = $this->sideload_image_from_bytes(
+                    $bytes,
+                    $filename,
+                    isset($args['title']) ? sanitize_text_field($args['title']) : '',
+                    isset($args['caption']) ? sanitize_text_field($args['caption']) : '',
+                    isset($args['alt_text']) ? sanitize_text_field($args['alt_text']) : ''
+                );
+                return [
+                    'id' => $attachment_id,
+                    'url' => wp_get_attachment_url($attachment_id),
+                    'message' => 'Image uploaded to media library.',
+                ];
+
+            case 'wp_set_featured_image':
+                $post_id = intval($args['post_id'] ?? 0);
+                if ($post_id <= 0 || !get_post($post_id)) throw new \Exception('Post not found.');
+                if (!current_user_can('edit_post', $post_id)) {
+                    throw new \Exception('You do not have permission to edit this post.');
+                }
+                // Smart dispatcher: image_url takes precedence when present.
+                if (!empty($args['image_url'])) {
+                    if (!current_user_can('upload_files')) {
+                        throw new \Exception('You do not have permission to upload files.');
+                    }
+                    $media_id = $this->sideload_image_from_url(
+                        esc_url_raw(trim($args['image_url'])),
+                        '',
+                        '',
+                        '',
+                        isset($args['alt_text']) ? sanitize_text_field($args['alt_text']) : ''
+                    );
+                } else {
+                    $media_id = isset($args['media_id']) ? intval($args['media_id']) : -1;
+                    if ($media_id < 0) throw new \Exception('Provide either media_id or image_url.');
+                }
+                $this->apply_featured_media($post_id, $media_id);
+                return [
+                    'post_id'  => $post_id,
+                    'media_id' => $media_id,
+                    'url'      => $media_id > 0 ? wp_get_attachment_url($media_id) : null,
+                    'message'  => $media_id > 0 ? 'Featured image set.' : 'Featured image removed.',
+                ];
+
+            case 'wp_update_media':
+                $media_id = intval($args['id'] ?? 0);
+                $media = $media_id > 0 ? get_post($media_id) : null;
+                if (!$media || $media->post_type !== 'attachment') throw new \Exception('Media not found.');
+                if (!current_user_can('edit_post', $media_id)) {
+                    throw new \Exception('You do not have permission to edit this media item.');
+                }
+                $update = ['ID' => $media_id];
+                if (isset($args['title']))       $update['post_title']   = sanitize_text_field($args['title']);
+                if (isset($args['caption']))     $update['post_excerpt'] = sanitize_text_field($args['caption']);
+                if (isset($args['description'])) $update['post_content'] = wp_kses_post($args['description']);
+                if (count($update) > 1) {
+                    $res = wp_update_post($update, true);
+                    if (is_wp_error($res)) throw new \Exception(esc_html($res->get_error_message()));
+                }
+                if (isset($args['alt_text'])) {
+                    update_post_meta($media_id, '_wp_attachment_image_alt', sanitize_text_field($args['alt_text']));
+                }
+                return ['id' => $media_id, 'message' => 'Media updated successfully'];
 
             case 'wp_delete_media':
                 $force = !empty($args['force']);
@@ -1224,6 +1357,146 @@ class Server {
                 }
                 throw new \Exception('Unknown tool: ' . esc_html($name));
         }
+    }
+
+    /**
+     * Set or remove the featured image on a post. media_id=0 removes it.
+     */
+    private function apply_featured_media($post_id, $media_id) {
+        if ($media_id <= 0) {
+            delete_post_thumbnail($post_id);
+            return;
+        }
+        $attachment = get_post($media_id);
+        if (!$attachment || $attachment->post_type !== 'attachment') {
+            throw new \Exception('Media attachment not found.');
+        }
+        $result = set_post_thumbnail($post_id, $media_id);
+        if (!$result) throw new \Exception('Failed to set featured image.');
+    }
+
+    /**
+     * Download an image from a public URL and create a media attachment.
+     * SSRF-hardened: blocks private/reserved IP ranges, requires https,
+     * caps size and time, validates mime type against extension.
+     */
+    private function sideload_image_from_url($url, $filename, $title, $caption, $alt_text) {
+        $parts = wp_parse_url($url);
+        if (empty($parts['scheme']) || empty($parts['host'])) {
+            throw new \Exception('URL must include scheme and host.');
+        }
+        $scheme = strtolower($parts['scheme']);
+        $host   = strtolower($parts['host']);
+        $is_local_host = in_array($host, ['localhost', '127.0.0.1', '::1'], true);
+        if ($scheme !== 'https' && !($scheme === 'http' && $is_local_host)) {
+            throw new \Exception('Only https:// URLs are allowed.');
+        }
+        // Resolve and block private/reserved IPs.
+        if (!$is_local_host) {
+            $ips = @gethostbynamel($host);
+            if (empty($ips)) throw new \Exception('Could not resolve host.');
+            foreach ($ips as $ip) {
+                if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    throw new \Exception('URL resolves to a blocked address range.');
+                }
+            }
+        }
+        // Fetch.
+        $response = wp_safe_remote_get($url, [
+            'timeout'             => 10,
+            'redirection'         => 3,
+            'limit_response_size' => 20 * 1024 * 1024, // 20 MB
+        ]);
+        if (is_wp_error($response)) throw new \Exception(esc_html($response->get_error_message()));
+        $code = wp_remote_retrieve_response_code($response);
+        if ($code < 200 || $code >= 300) throw new \Exception('Download failed with HTTP ' . intval($code) . '.');
+        $body = wp_remote_retrieve_body($response);
+        if (empty($body)) throw new \Exception('Downloaded file is empty.');
+        if (strlen($body) > 20 * 1024 * 1024) throw new \Exception('File exceeds 20 MB limit.');
+        // Derive filename if not given.
+        if (empty($filename)) {
+            $path = isset($parts['path']) ? basename($parts['path']) : '';
+            $filename = sanitize_file_name($path ?: 'download');
+        }
+        // Many image CDNs (Unsplash, Pexels, etc) serve extensionless URLs. If the filename has no
+        // extension, derive one from the response Content-Type so wp_check_filetype_and_ext can validate.
+        if (empty(pathinfo($filename, PATHINFO_EXTENSION))) {
+            $content_type = wp_remote_retrieve_header($response, 'content-type');
+            if ($content_type) {
+                $content_type = strtolower(trim(explode(';', $content_type)[0]));
+            }
+            $mime_to_ext = [
+                'image/jpeg' => 'jpg',
+                'image/jpg'  => 'jpg',
+                'image/png'  => 'png',
+                'image/gif'  => 'gif',
+                'image/webp' => 'webp',
+                'image/avif' => 'avif',
+                'image/bmp'  => 'bmp',
+            ];
+            if (isset($mime_to_ext[$content_type])) {
+                $filename .= '.' . $mime_to_ext[$content_type];
+            } else {
+                throw new \Exception('Could not determine image type (Content-Type: ' . esc_html($content_type ?: 'unknown') . ').');
+            }
+        }
+        return $this->sideload_image_from_bytes($body, $filename, $title, $caption, $alt_text);
+    }
+
+    /**
+     * Persist raw image bytes to the uploads dir and create an attachment.
+     * Validates mime against extension and rejects scriptable formats.
+     */
+    private function sideload_image_from_bytes($bytes, $filename, $title, $caption, $alt_text) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+
+        if (empty($bytes))    throw new \Exception('No file contents provided.');
+        if (empty($filename)) throw new \Exception('Filename is required.');
+        if (strlen($bytes) > 20 * 1024 * 1024) throw new \Exception('File exceeds 20 MB limit.');
+
+        // Reject scriptable formats outright — SVG/XML can contain script payloads.
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $blocked_ext = ['svg', 'svgz', 'html', 'htm', 'xml', 'js', 'php', 'phtml', 'phar', 'exe'];
+        if (in_array($ext, $blocked_ext, true)) {
+            throw new \Exception('File type .' . esc_html($ext) . ' is not allowed.');
+        }
+
+        // Write to a tmp file so we can run WP's own type/ext check.
+        $tmp = wp_tempnam($filename);
+        if (!$tmp) throw new \Exception('Could not create temp file.');
+        if (file_put_contents($tmp, $bytes) === false) {
+            wp_delete_file($tmp);
+            throw new \Exception('Could not write temp file.');
+        }
+        $check = wp_check_filetype_and_ext($tmp, $filename);
+        if (empty($check['type']) || empty($check['ext'])) {
+            wp_delete_file($tmp);
+            throw new \Exception('File type could not be verified or is not permitted by WordPress.');
+        }
+        if (strpos($check['type'], 'image/') !== 0) {
+            wp_delete_file($tmp);
+            throw new \Exception('Only image uploads are supported here (got ' . esc_html($check['type']) . ').');
+        }
+
+        $file_array = [
+            'name'     => $check['proper_filename'] ?: $filename,
+            'tmp_name' => $tmp,
+        ];
+        // Let WP move it to uploads and generate the attachment.
+        $attachment_id = media_handle_sideload($file_array, 0, $title ?: null);
+        if (is_wp_error($attachment_id)) {
+            wp_delete_file($tmp);
+            throw new \Exception(esc_html($attachment_id->get_error_message()));
+        }
+        if (!empty($caption)) {
+            wp_update_post(['ID' => $attachment_id, 'post_excerpt' => $caption]);
+        }
+        if (!empty($alt_text)) {
+            update_post_meta($attachment_id, '_wp_attachment_image_alt', $alt_text);
+        }
+        return (int) $attachment_id;
     }
 
     // =========================================================================

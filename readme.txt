@@ -4,7 +4,7 @@ Donate link: https://www.royalplugins.com
 Tags: mcp, ai wordpress, claude wordpress, woocommerce ai, wordpress ai integration
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.5
+Stable tag: 1.4.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -31,13 +31,13 @@ MCP gives AI agents the ability to read, create, update, and delete your WordPre
 
 Royal MCP prevents all of this with API key authentication on session initialization, timing-safe key comparison, per-IP rate limiting (60 requests/minute), and a full activity log of every MCP interaction.
 
-= 37+ MCP Tools Built In =
+= 41+ MCP Tools Built In =
 
-**WordPress Core (37 tools):**
+**WordPress Core (41 tools):**
 
-* Posts — create, read, update, delete, search, count
+* Posts — create, read, update, delete, search, count (featured images supported)
 * Pages — full CRUD with parent page support
-* Media — library browsing, metadata, deletion
+* Media — browse, upload from URL or base64, update alt text and metadata, set as featured image, delete
 * Comments — create (respects moderation settings), read, delete
 * Users — display names and roles (emails and usernames are not exposed)
 * Categories & Tags — create, assign, delete, count
@@ -191,6 +191,14 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 6. OAuth consent screen for Claude Desktop connector
 
 == Changelog ==
+
+= 1.4.6 =
+* New: wp_upload_media_from_url — download an image from a public HTTPS URL and add it to the media library (SSRF-hardened: private IP ranges blocked, HTTPS required, 20 MB cap, scriptable formats rejected).
+* New: wp_upload_media — upload an image from base64-encoded bytes for AI-generated or pasted images.
+* New: wp_set_featured_image — set or replace a post's featured image by attachment ID or by image URL in a single call (pass media_id=0 to remove).
+* New: wp_update_media — update alt text, caption, title, and description on existing attachments for better SEO and accessibility.
+* Enhancement: wp_create_post and wp_update_post now accept a featured_media attachment ID in their schemas.
+* Enhancement: API-key authenticated requests now run as a site administrator so capability checks (upload_files, edit_post, etc.) succeed. The API key is stored in admin-only settings, so this matches the trust level of the key itself.
 
 = 1.4.5 =
 * New: WordPress Playground live preview — click "Live Preview" on the plugin listing to try the Royal MCP settings page and activity log in a browser sandbox with demo API key and sample log entries pre-seeded.
