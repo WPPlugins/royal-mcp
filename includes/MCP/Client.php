@@ -58,7 +58,7 @@ class Client {
             'headers' => array_merge([
                 'Content-Type' => 'application/json',
             ], $headers),
-            'timeout' => 30,
+            'timeout' => 10,
         ];
 
         if (!empty($server['api_key'])) {

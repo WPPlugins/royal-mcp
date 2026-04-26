@@ -384,7 +384,9 @@ class Server {
             ['name' => 'wp_search', 'description' => 'Search all content', 'inputSchema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string'], 'post_type' => ['type' => 'string']], 'required' => ['query']]],
 
             // Options
-            ['name' => 'wp_get_option', 'description' => 'Get WordPress option value', 'inputSchema' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string']], 'required' => ['name']]],
+            ['name' => 'wp_get_option', 'description' => 'Get a single WordPress option value (allowlisted, sensitive keys redacted)', 'inputSchema' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string']], 'required' => ['name']]],
+            ['name' => 'wp_get_plugin_settings', 'description' => 'Get all options stored by a plugin, looked up by slug. Sensitive keys (api keys, secrets, tokens, passwords) are redacted before return.', 'inputSchema' => ['type' => 'object', 'properties' => ['plugin_slug' => ['type' => 'string', 'description' => 'Plugin slug, e.g. royalcomply or royal-affiliate-pro']], 'required' => ['plugin_slug']]],
+            ['name' => 'wp_update_option', 'description' => 'Update a WordPress option. Requires the "Allow AI to write WordPress options" admin toggle to be enabled, and the option name must be in the allowlist (extend via the royal_mcp_writable_options filter). Sensitive option names are permanently denylisted.', 'inputSchema' => ['type' => 'object', 'properties' => ['name' => ['type' => 'string'], 'value' => ['description' => 'New value (any JSON type). Full overwrite — read first, merge in your client, then write back.']], 'required' => ['name', 'value']]],
 
             // Menus
             ['name' => 'wp_get_menus', 'description' => 'Get navigation menus', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
@@ -1290,7 +1292,48 @@ class Server {
                 $allowed = ['blogname', 'blogdescription', 'siteurl', 'home', 'admin_email', 'posts_per_page', 'date_format', 'time_format', 'timezone_string'];
                 $name = sanitize_text_field($args['name']);
                 if (!in_array($name, $allowed)) throw new \Exception('Option not allowed: ' . esc_html($name));
-                return ['name' => $name, 'value' => get_option($name)];
+                return ['name' => $name, 'value' => $this->redact_sensitive_keys(get_option($name))];
+
+            case 'wp_get_plugin_settings':
+                $slug = sanitize_text_field($args['plugin_slug'] ?? '');
+                if (empty($slug)) throw new \Exception('plugin_slug is required.');
+                return [
+                    'slug'    => $slug,
+                    'options' => $this->find_plugin_options($slug),
+                ];
+
+            case 'wp_update_option':
+                $name = sanitize_text_field($args['name'] ?? '');
+                if (empty($name)) throw new \Exception('Option name is required.');
+
+                // Gate 1: master toggle
+                $rmcp_settings = get_option('royal_mcp_settings', []);
+                if (empty($rmcp_settings['allow_option_writes'])) {
+                    throw new \Exception('Option writes are disabled. Enable "Allow AI to write WordPress options" under Royal MCP > Settings > General Settings.');
+                }
+
+                // Gate 2: permanent denylist (overrides allowlist)
+                if ($this->is_denylisted_option($name)) {
+                    throw new \Exception('Option is permanently denylisted: ' . esc_html($name));
+                }
+
+                // Gate 3: allowlist
+                $default_writable = ['blogname', 'blogdescription', 'posts_per_page', 'date_format', 'time_format'];
+                $writable = apply_filters('royal_mcp_writable_options', $default_writable);
+                if (!is_array($writable)) $writable = $default_writable;
+                if (!in_array($name, $writable, true)) {
+                    throw new \Exception('Option not in allowlist: ' . esc_html($name) . '. Plugin authors can opt their settings in via add_filter("royal_mcp_writable_options", ...).');
+                }
+
+                // Value is intentionally accepted as-is (any JSON type). update_option will serialize.
+                $value = $args['value'] ?? null;
+                $previous = get_option($name);
+                $result = update_option($name, $value);
+                return [
+                    'name'     => $name,
+                    'updated'  => (bool) $result,
+                    'previous' => $this->redact_sensitive_keys($previous),
+                ];
 
             // ==================== MENUS ====================
             case 'wp_get_menus':
@@ -1497,6 +1540,122 @@ class Server {
             update_post_meta($attachment_id, '_wp_attachment_image_alt', $alt_text);
         }
         return (int) $attachment_id;
+    }
+
+    /**
+     * Look up all wp_options entries that appear to belong to a given plugin slug.
+     * Uses a LIKE match on slug + slug_with_underscores. Sensitive keys inside
+     * the returned values are redacted via redact_sensitive_keys().
+     */
+    private function find_plugin_options($slug) {
+        global $wpdb;
+        $slug = sanitize_key($slug);
+        if (empty($slug)) return [];
+
+        $variants = array_unique([
+            $slug,
+            str_replace('-', '_', $slug),
+        ]);
+
+        $clauses = [];
+        $values  = [];
+        foreach ($variants as $variant) {
+            $clauses[] = '(option_name = %s OR option_name LIKE %s)';
+            $values[]  = $variant;
+            $values[]  = $wpdb->esc_like($variant) . '_%';
+        }
+        $where = implode(' OR ', $clauses);
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT option_name, option_value FROM {$wpdb->options} WHERE {$where} ORDER BY option_name ASC",
+                $values
+            )
+        );
+        if (empty($rows)) return [];
+
+        $result = [];
+        foreach ($rows as $row) {
+            $value = maybe_unserialize($row->option_value);
+            $result[$row->option_name] = $this->redact_sensitive_keys($value);
+        }
+        return $result;
+    }
+
+    /**
+     * Walk a value (array/object/scalar) and replace any value whose KEY matches
+     * a credential-shaped pattern with the literal string [REDACTED]. Non-array
+     * scalars at the top level pass through unchanged.
+     */
+    private function redact_sensitive_keys($value) {
+        if (is_object($value)) {
+            $value = (array) $value;
+        }
+        if (!is_array($value)) {
+            return $value;
+        }
+        $out = [];
+        foreach ($value as $k => $v) {
+            if ($this->is_sensitive_key($k)) {
+                $out[$k] = '[REDACTED]';
+                continue;
+            }
+            $out[$k] = $this->redact_sensitive_keys($v);
+        }
+        return $out;
+    }
+
+    /**
+     * Returns true if the given key name looks like a credential.
+     * Pattern is intentionally aggressive — false positives are recoverable
+     * (user can fetch the underlying option directly), false negatives leak.
+     */
+    private function is_sensitive_key($key) {
+        if (!is_string($key) || $key === '') return false;
+        $needles = [
+            'password', 'passwd', 'secret', 'salt', 'token', 'nonce',
+            'apikey', 'api_key', 'accesskey', 'access_key',
+            'private_key', 'public_key',
+            'client_secret', 'client_id', 'auth_key', 'auth_token',
+            'bearer', 'license_key', 'consumer_secret', 'consumer_key',
+            'webhook_secret', 'session_key', 'credentials',
+        ];
+        $key_lc = strtolower($key);
+        foreach ($needles as $needle) {
+            if (strpos($key_lc, $needle) !== false) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Hard denylist for option writes. These can never be written via MCP,
+     * regardless of allowlist or admin toggle.
+     */
+    private function is_denylisted_option($name) {
+        $name_lc = strtolower($name);
+
+        // Hard exact-match denylist (compared case-insensitively).
+        $exact = [
+            'siteurl', 'home', 'db_version', 'wp_user_roles', 'cron', 'rewrite_rules',
+            'wplang', 'template', 'stylesheet', 'active_plugins',
+            'royal_mcp_settings', // Self-protection: prevent AI from disabling its own gates.
+        ];
+        if (in_array($name_lc, $exact, true)) return true;
+
+        // Royal MCP namespace is reserved.
+        if (strpos($name_lc, 'royal_mcp_') === 0) return true;
+
+        // Pattern denylist on the option name itself.
+        $patterns = [
+            'secret', 'salt', 'auth_key', 'logged_in_key', 'nonce_key',
+            'license_key', 'api_key', 'auth_token', 'private_key',
+            'session_token', 'recovery_key',
+        ];
+        foreach ($patterns as $p) {
+            if (strpos($name_lc, $p) !== false) return true;
+        }
+        return false;
     }
 
     // =========================================================================

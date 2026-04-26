@@ -23,6 +23,8 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
         </a>
     </div>
 
+    <?php \Royal_MCP\Admin\Settings_Page::render_founders_banner(); ?>
+
     <?php settings_errors(); ?>
 
     <form method="post" action="options.php" id="royal-mcp-settings-form">
@@ -51,6 +53,24 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
                                 </label>
                                 <p class="description">
                                     <?php esc_html_e('When enabled, AI platforms can interact with your WordPress site via the configured connections', 'royal-mcp'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">
+                                <label for="allow_option_writes"><?php esc_html_e('Allow AI to write WordPress options', 'royal-mcp'); ?></label>
+                            </th>
+                            <td>
+                                <label class="switch">
+                                    <input type="checkbox"
+                                           name="royal_mcp_settings[allow_option_writes]"
+                                           id="allow_option_writes"
+                                           value="1"
+                                           <?php checked(!empty($royal_mcp_settings['allow_option_writes'])); ?>>
+                                    <span class="slider"></span>
+                                </label>
+                                <p class="description">
+                                    <?php esc_html_e('When enabled, AI agents can write to allowlisted WordPress options via the wp_update_option tool. Sensitive options (siteurl, secret keys, license keys, etc.) are permanently denylisted regardless of this setting. Plugin authors opt their settings in via the royal_mcp_writable_options filter.', 'royal-mcp'); ?>
                                 </p>
                             </td>
                         </tr>

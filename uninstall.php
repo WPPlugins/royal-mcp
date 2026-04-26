@@ -43,3 +43,4 @@ wp_clear_scheduled_hook('royal_mcp_token_cleanup');
 
 // Clean up any user meta if applicable
 delete_metadata('user', 0, 'royal_mcp_dismissed_notices', '', true);
+delete_metadata('user', 0, 'royal_mcp_founders_dismissed', '', true);

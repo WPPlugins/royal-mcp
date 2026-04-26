@@ -12,12 +12,67 @@ class Settings_Page {
     public function __construct() {
         add_action('admin_menu', [$this, 'add_menu_page']);
         add_action('admin_init', [$this, 'register_settings']);
+        add_action('admin_init', [$this, 'maybe_dismiss_founders_banner']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts']);
         add_filter('admin_footer_text', [$this, 'admin_footer_text']);
 
         // AJAX handlers
         add_action('wp_ajax_royal_mcp_test_connection', [$this, 'ajax_test_connection']);
         add_action('wp_ajax_royal_mcp_get_platform_fields', [$this, 'ajax_get_platform_fields']);
+    }
+
+    /**
+     * Output the Royal Plugins Founders Bundle banner if the current user has
+     * not dismissed it. Called from the Royal MCP admin templates only.
+     */
+    public static function render_founders_banner() {
+        $user_id = get_current_user_id();
+        if (!$user_id || get_user_meta($user_id, 'royal_mcp_founders_dismissed', true)) {
+            return;
+        }
+
+        $dismiss_url = wp_nonce_url(
+            add_query_arg('royal_mcp_dismiss_founders', '1'),
+            'royal_mcp_dismiss_founders'
+        );
+        ?>
+        <div class="royal-mcp-founders-banner">
+            <span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
+            <span class="royal-mcp-founders-text">
+                <strong><?php esc_html_e('Royal Plugins Founders Bundle', 'royal-mcp'); ?></strong>
+                <?php esc_html_e('— 6 premium plugins, one bundle: GuardPress Pro, ForgeCache, SiteVault Pro, SEObolt Pro, FormForge Pro, Royal Affiliate Pro.', 'royal-mcp'); ?>
+            </span>
+            <a href="https://royalplugins.com/founders/" target="_blank" rel="noopener noreferrer" class="button button-primary">
+                <?php esc_html_e('View bundle', 'royal-mcp'); ?>
+                <span class="dashicons dashicons-external" aria-hidden="true" style="margin-top: 3px;"></span>
+            </a>
+            <a href="<?php echo esc_url($dismiss_url); ?>" class="royal-mcp-founders-dismiss" aria-label="<?php esc_attr_e('Dismiss this notice', 'royal-mcp'); ?>">
+                <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+            </a>
+        </div>
+        <?php
+    }
+
+    /**
+     * Persist a per-user dismissal of the Founders banner when the dismiss
+     * link is followed. Validates capability and nonce, then redirects.
+     */
+    public function maybe_dismiss_founders_banner() {
+        if (!isset($_GET['royal_mcp_dismiss_founders'])) {
+            return;
+        }
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        if (!isset($_GET['_wpnonce']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'royal_mcp_dismiss_founders')) {
+            return;
+        }
+
+        update_user_meta(get_current_user_id(), 'royal_mcp_founders_dismissed', 1);
+
+        wp_safe_redirect(remove_query_arg(['royal_mcp_dismiss_founders', '_wpnonce']));
+        exit;
     }
 
     public function add_menu_page() {
@@ -62,6 +117,7 @@ class Settings_Page {
         $settings = get_option('royal_mcp_settings', []);
 
         $sanitized['enabled'] = isset($input['enabled']) ? (bool) $input['enabled'] : false;
+        $sanitized['allow_option_writes'] = isset($input['allow_option_writes']) ? (bool) $input['allow_option_writes'] : false;
 
         // Sanitize API key
         if (isset($input['api_key']) && !empty($input['api_key'])) {

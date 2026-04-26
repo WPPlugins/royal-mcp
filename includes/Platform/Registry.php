@@ -617,7 +617,7 @@ class Registry {
         $request_args = [
             'method' => $platform['test_method'] ?? 'GET',
             'headers' => $headers,
-            'timeout' => 15,
+            'timeout' => 10,
         ];
 
         // Add body for POST requests if test_body is defined

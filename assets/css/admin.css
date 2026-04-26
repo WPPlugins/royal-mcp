@@ -839,3 +839,80 @@ input:checked + .slider:before {
     height: 14px;
 }
 
+/* ==========================================
+   Founders Bundle Banner
+   ========================================== */
+
+.royal-mcp-founders-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f3eaff;
+    border: 1px solid #d9c1ff;
+    color: #1d2327;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin: 0 0 20px 0;
+}
+
+.royal-mcp-founders-banner .dashicons-star-filled {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    color: #6b2db8;
+    flex-shrink: 0;
+}
+
+.royal-mcp-founders-banner .royal-mcp-founders-text {
+    font-size: 14px;
+    flex: 1;
+}
+
+.royal-mcp-founders-banner .royal-mcp-founders-text strong {
+    font-weight: 600;
+}
+
+.royal-mcp-founders-banner .button-primary {
+    background: #6b2db8;
+    border-color: #6b2db8;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.royal-mcp-founders-banner .button-primary:hover,
+.royal-mcp-founders-banner .button-primary:focus {
+    background: #54239a;
+    border-color: #54239a;
+    color: #fff;
+    box-shadow: 0 0 0 1px #54239a;
+}
+
+.royal-mcp-founders-banner .button-primary .dashicons {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+}
+
+.royal-mcp-founders-dismiss {
+    color: #50575e;
+    text-decoration: none;
+    padding: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    border-radius: 3px;
+}
+
+.royal-mcp-founders-dismiss:hover,
+.royal-mcp-founders-dismiss:focus {
+    color: #1d2327;
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.royal-mcp-founders-dismiss .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
