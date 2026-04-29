@@ -65,6 +65,24 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
                         </tr>
                         <tr>
                             <th scope="row">
+                                <label for="allow_theme_writes"><?php esc_html_e('Allow AI to modify theme appearance', 'royal-mcp'); ?></label>
+                            </th>
+                            <td>
+                                <label class="switch">
+                                    <input type="checkbox"
+                                           name="royal_mcp_settings[allow_theme_writes]"
+                                           id="allow_theme_writes"
+                                           value="1"
+                                           <?php checked(!empty($royal_mcp_settings['allow_theme_writes'])); ?>>
+                                    <span class="slider"></span>
+                                </label>
+                                <p class="description">
+                                    <?php esc_html_e('When enabled, AI agents can update theme customizer settings (theme_mods) and the active theme\'s custom CSS. Theme mod writes also require the mod name to be in the allowlist (extend via the royal_mcp_writable_theme_mods filter — default allowlist is empty, opt-in only). Custom CSS is filtered through wp_kses so script tags are stripped.', 'royal-mcp'); ?>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">
                                 <label for="api_key"><?php esc_html_e('WordPress API Key', 'royal-mcp'); ?></label>
                             </th>
                             <td>

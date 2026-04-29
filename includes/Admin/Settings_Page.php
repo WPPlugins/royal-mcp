@@ -138,6 +138,7 @@ class Settings_Page {
 
         $sanitized['enabled'] = isset($input['enabled']) ? (bool) $input['enabled'] : false;
         $sanitized['allow_option_writes'] = isset($input['allow_option_writes']) ? (bool) $input['allow_option_writes'] : false;
+        $sanitized['allow_theme_writes'] = isset($input['allow_theme_writes']) ? (bool) $input['allow_theme_writes'] : false;
 
         // Sanitize API key
         if (isset($input['api_key']) && !empty($input['api_key'])) {

@@ -369,6 +369,10 @@ class Server {
             ['name' => 'wp_get_comments', 'description' => 'Get comments', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer'], 'per_page' => ['type' => 'integer'], 'status' => ['type' => 'string']]]],
             ['name' => 'wp_create_comment', 'description' => 'Create a comment', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer'], 'content' => ['type' => 'string'], 'author' => ['type' => 'string'], 'author_email' => ['type' => 'string']], 'required' => ['post_id', 'content']]],
             ['name' => 'wp_delete_comment', 'description' => 'Delete a comment', 'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'force' => ['type' => 'boolean']], 'required' => ['id']]],
+            ['name' => 'wp_get_pending_comments', 'description' => 'Get comments awaiting moderation (status=hold). Requires moderate_comments capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer'], 'limit' => ['type' => 'integer', 'description' => 'Max comments to return (default 20, max 100)']]]],
+            ['name' => 'wp_approve_comment', 'description' => 'Approve a pending comment. Requires moderate_comments capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['comment_id' => ['type' => 'integer']], 'required' => ['comment_id']]],
+            ['name' => 'wp_spam_comment', 'description' => 'Mark a comment as spam. Requires moderate_comments capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['comment_id' => ['type' => 'integer']], 'required' => ['comment_id']]],
+            ['name' => 'wp_trash_comment', 'description' => 'Move a comment to trash. Requires moderate_comments capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['comment_id' => ['type' => 'integer']], 'required' => ['comment_id']]],
 
             // Users
             ['name' => 'wp_get_users', 'description' => 'Get users list', 'inputSchema' => ['type' => 'object', 'properties' => ['per_page' => ['type' => 'integer'], 'role' => ['type' => 'string']]]],
@@ -391,10 +395,21 @@ class Server {
             // Menus
             ['name' => 'wp_get_menus', 'description' => 'Get navigation menus', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
             ['name' => 'wp_get_menu_items', 'description' => 'Get menu items', 'inputSchema' => ['type' => 'object', 'properties' => ['menu_id' => ['type' => 'integer']], 'required' => ['menu_id']]],
+            ['name' => 'wp_create_menu_item', 'description' => 'Create a menu item in a navigation menu. Requires edit_theme_options capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['menu_id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'url' => ['type' => 'string', 'description' => 'External URL (leave empty if linking to a post/page via object_id)'], 'object_id' => ['type' => 'integer', 'description' => 'WordPress object ID (post, page, or term)'], 'object_type' => ['type' => 'string', 'enum' => ['post', 'page', 'category', 'custom'], 'description' => 'Type of object being linked (default: custom)'], 'parent_id' => ['type' => 'integer', 'description' => 'Parent menu item ID for nested items (0 = top level)'], 'position' => ['type' => 'integer', 'description' => 'Position in menu order (default: end)'], 'target' => ['type' => 'string', 'enum' => ['_self', '_blank'], 'description' => 'Link target']], 'required' => ['menu_id', 'title']]],
+            ['name' => 'wp_update_menu_item', 'description' => 'Update an existing menu item. Requires edit_theme_options capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['menu_item_id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'url' => ['type' => 'string'], 'parent_id' => ['type' => 'integer'], 'position' => ['type' => 'integer'], 'target' => ['type' => 'string', 'enum' => ['_self', '_blank']]], 'required' => ['menu_item_id']]],
+            ['name' => 'wp_delete_menu_item', 'description' => 'Delete a menu item. Requires edit_theme_options capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['menu_item_id' => ['type' => 'integer']], 'required' => ['menu_item_id']]],
+            ['name' => 'wp_reorder_menu_items', 'description' => 'Reorder menu items by passing an array of menu_item_ids in the desired order. Requires edit_theme_options capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['menu_id' => ['type' => 'integer'], 'item_order' => ['type' => 'array', 'items' => ['type' => 'integer'], 'description' => 'Array of menu_item_ids in the desired order']], 'required' => ['menu_id', 'item_order']]],
 
             // Plugins & Themes
             ['name' => 'wp_get_plugins', 'description' => 'Get installed plugins', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
             ['name' => 'wp_get_themes', 'description' => 'Get installed themes', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
+
+            // Theme & Appearance
+            ['name' => 'wp_get_active_theme', 'description' => 'Get the active theme with name, version, parent (if child theme), and screenshot URL', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
+            ['name' => 'wp_get_theme_mods', 'description' => 'Get all customizer settings (theme_mods) for the active theme', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
+            ['name' => 'wp_update_theme_mod', 'description' => 'Update a single theme customizer setting. Requires the "Allow AI to modify theme appearance" admin toggle AND the mod name must be in the allowlist (extend via the royal_mcp_writable_theme_mods filter).', 'inputSchema' => ['type' => 'object', 'properties' => ['mod_name' => ['type' => 'string'], 'value' => ['description' => 'New value (any JSON type compatible with set_theme_mod)']], 'required' => ['mod_name', 'value']]],
+            ['name' => 'wp_get_custom_css', 'description' => 'Get the active theme\'s custom CSS', 'inputSchema' => ['type' => 'object', 'properties' => ['theme_slug' => ['type' => 'string', 'description' => 'Theme slug (defaults to active theme)']]]],
+            ['name' => 'wp_update_custom_css', 'description' => 'Update the active theme\'s custom CSS. CSS is filtered through wp_kses (script tags stripped). Requires the "Allow AI to modify theme appearance" admin toggle and unfiltered_html capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['css' => ['type' => 'string'], 'theme_slug' => ['type' => 'string', 'description' => 'Theme slug (defaults to active theme)']], 'required' => ['css']]],
         ];
 
         // Conditionally add integration tools
@@ -1218,6 +1233,56 @@ class Server {
                 if (!$result) throw new \Exception('Failed to delete comment');
                 return ['message' => 'Comment deleted successfully'];
 
+            case 'wp_get_pending_comments':
+                if (!current_user_can('moderate_comments')) {
+                    throw new \Exception('moderate_comments capability required.');
+                }
+                $limit = min(intval($args['limit'] ?? 20), 100);
+                $get_args = ['status' => 'hold', 'number' => $limit];
+                if (!empty($args['post_id'])) {
+                    $get_args['post_id'] = intval($args['post_id']);
+                }
+                $comments = get_comments($get_args);
+                return array_map(function($c) {
+                    return [
+                        'id' => (int) $c->comment_ID,
+                        'post_id' => (int) $c->comment_post_ID,
+                        'post_title' => get_the_title($c->comment_post_ID),
+                        'author' => $c->comment_author,
+                        'author_email_redacted' => $c->comment_author_email ? substr($c->comment_author_email, 0, 2) . '***@***' : '',
+                        'content' => wp_strip_all_tags($c->comment_content),
+                        'status' => 'pending',
+                        'date' => $c->comment_date,
+                    ];
+                }, $comments);
+
+            case 'wp_approve_comment':
+                if (!current_user_can('moderate_comments')) {
+                    throw new \Exception('moderate_comments capability required.');
+                }
+                $comment_id = intval($args['comment_id']);
+                $result = wp_set_comment_status($comment_id, 'approve');
+                if (!$result) throw new \Exception('Failed to approve comment.');
+                return ['comment_id' => $comment_id, 'new_status' => 'approved'];
+
+            case 'wp_spam_comment':
+                if (!current_user_can('moderate_comments')) {
+                    throw new \Exception('moderate_comments capability required.');
+                }
+                $comment_id = intval($args['comment_id']);
+                $result = wp_set_comment_status($comment_id, 'spam');
+                if (!$result) throw new \Exception('Failed to mark comment as spam.');
+                return ['comment_id' => $comment_id, 'new_status' => 'spam'];
+
+            case 'wp_trash_comment':
+                if (!current_user_can('moderate_comments')) {
+                    throw new \Exception('moderate_comments capability required.');
+                }
+                $comment_id = intval($args['comment_id']);
+                $result = wp_trash_comment($comment_id);
+                if (!$result) throw new \Exception('Failed to trash comment.');
+                return ['comment_id' => $comment_id, 'new_status' => 'trash'];
+
             // ==================== USERS ====================
             case 'wp_get_users':
                 $user_args = ['number' => min(intval($args['per_page'] ?? 10), 100)];
@@ -1355,6 +1420,86 @@ class Server {
                     ];
                 }, $items);
 
+            case 'wp_create_menu_item':
+                if (!current_user_can('edit_theme_options')) {
+                    throw new \Exception('edit_theme_options capability required.');
+                }
+                $menu_id = intval($args['menu_id']);
+                if (!wp_get_nav_menu_object($menu_id)) {
+                    throw new \Exception('Menu not found: ' . esc_html((string) $menu_id));
+                }
+                $object_type = sanitize_text_field($args['object_type'] ?? 'custom');
+                $item_args = [
+                    'menu-item-title'     => sanitize_text_field($args['title']),
+                    'menu-item-url'       => esc_url_raw($args['url'] ?? ''),
+                    'menu-item-status'    => 'publish',
+                    'menu-item-type'      => $object_type === 'category' ? 'taxonomy' : ($object_type === 'custom' ? 'custom' : 'post_type'),
+                    'menu-item-object'    => $object_type === 'category' ? 'category' : ($object_type === 'custom' ? '' : $object_type),
+                    'menu-item-object-id' => intval($args['object_id'] ?? 0),
+                    'menu-item-parent-id' => intval($args['parent_id'] ?? 0),
+                    'menu-item-position'  => intval($args['position'] ?? 0),
+                    'menu-item-target'    => sanitize_text_field($args['target'] ?? ''),
+                ];
+                $item_id = wp_update_nav_menu_item($menu_id, 0, $item_args);
+                if (is_wp_error($item_id)) throw new \Exception(esc_html($item_id->get_error_message()));
+                return ['menu_item_id' => (int) $item_id, 'menu_id' => $menu_id];
+
+            case 'wp_update_menu_item':
+                if (!current_user_can('edit_theme_options')) {
+                    throw new \Exception('edit_theme_options capability required.');
+                }
+                $item_id = intval($args['menu_item_id']);
+                $existing = get_post($item_id);
+                if (!$existing || $existing->post_type !== 'nav_menu_item') {
+                    throw new \Exception('Menu item not found.');
+                }
+                $menus = wp_get_post_terms($item_id, 'nav_menu', ['fields' => 'ids']);
+                $menu_id = (!empty($menus) && !is_wp_error($menus)) ? (int) $menus[0] : 0;
+                $update_args = ['menu-item-status' => 'publish'];
+                if (isset($args['title']))     $update_args['menu-item-title']     = sanitize_text_field($args['title']);
+                if (isset($args['url']))       $update_args['menu-item-url']       = esc_url_raw($args['url']);
+                if (isset($args['parent_id'])) $update_args['menu-item-parent-id'] = intval($args['parent_id']);
+                if (isset($args['position']))  $update_args['menu-item-position']  = intval($args['position']);
+                if (isset($args['target']))    $update_args['menu-item-target']    = sanitize_text_field($args['target']);
+                $result = wp_update_nav_menu_item($menu_id, $item_id, $update_args);
+                if (is_wp_error($result)) throw new \Exception(esc_html($result->get_error_message()));
+                return ['menu_item_id' => $item_id, 'menu_id' => $menu_id];
+
+            case 'wp_delete_menu_item':
+                if (!current_user_can('edit_theme_options')) {
+                    throw new \Exception('edit_theme_options capability required.');
+                }
+                $item_id = intval($args['menu_item_id']);
+                $existing = get_post($item_id);
+                if (!$existing || $existing->post_type !== 'nav_menu_item') {
+                    throw new \Exception('Menu item not found.');
+                }
+                $result = wp_delete_post($item_id, true);
+                if (!$result) throw new \Exception('Failed to delete menu item.');
+                return ['success' => true, 'menu_item_id' => $item_id];
+
+            case 'wp_reorder_menu_items':
+                if (!current_user_can('edit_theme_options')) {
+                    throw new \Exception('edit_theme_options capability required.');
+                }
+                $menu_id = intval($args['menu_id']);
+                if (!wp_get_nav_menu_object($menu_id)) {
+                    throw new \Exception('Menu not found.');
+                }
+                $order = $args['item_order'] ?? [];
+                if (!is_array($order)) throw new \Exception('item_order must be an array of menu_item_ids.');
+                $position = 1;
+                foreach ($order as $iid) {
+                    $iid = intval($iid);
+                    if ($iid <= 0) continue;
+                    wp_update_nav_menu_item($menu_id, $iid, [
+                        'menu-item-position' => $position,
+                        'menu-item-status'   => 'publish',
+                    ]);
+                    $position++;
+                }
+                return ['success' => true, 'menu_id' => $menu_id, 'count' => $position - 1];
+
             // ==================== PLUGINS & THEMES ====================
             case 'wp_get_plugins':
                 if (!function_exists('get_plugins')) {
@@ -1386,6 +1531,84 @@ class Server {
                     ];
                 }
                 return $result;
+
+            // ==================== THEME & APPEARANCE ====================
+            case 'wp_get_active_theme':
+                $theme = wp_get_theme();
+                if (!$theme->exists()) throw new \Exception('Active theme not found.');
+                $parent = $theme->parent();
+                return [
+                    'name'           => $theme->get('Name'),
+                    'slug'           => $theme->get_stylesheet(),
+                    'template'       => $theme->get_template(),
+                    'stylesheet'     => $theme->get_stylesheet(),
+                    'version'        => $theme->get('Version'),
+                    'author'         => wp_strip_all_tags((string) $theme->get('Author')),
+                    'description'    => wp_strip_all_tags((string) $theme->get('Description')),
+                    'parent_slug'    => $parent ? $parent->get_stylesheet() : null,
+                    'screenshot_url' => $theme->get_screenshot(),
+                    'status'         => $theme->get('Status'),
+                ];
+
+            case 'wp_get_theme_mods':
+                $mods = get_theme_mods();
+                return is_array($mods) ? $mods : [];
+
+            case 'wp_update_theme_mod':
+                $mod_name = sanitize_text_field($args['mod_name'] ?? '');
+                if (empty($mod_name)) throw new \Exception('mod_name is required.');
+
+                // Gate 1: master toggle
+                $rmcp_settings = get_option('royal_mcp_settings', []);
+                if (empty($rmcp_settings['allow_theme_writes'])) {
+                    throw new \Exception('Theme writes are disabled. Enable "Allow AI to modify theme appearance" under Royal MCP > Settings.');
+                }
+
+                // Gate 2: allowlist (default empty — opt-in via filter)
+                $writable = apply_filters('royal_mcp_writable_theme_mods', []);
+                if (!is_array($writable)) $writable = [];
+                if (!in_array($mod_name, $writable, true)) {
+                    throw new \Exception('Theme mod not in allowlist: ' . esc_html($mod_name) . '. Theme/plugin authors can opt their mods in via add_filter("royal_mcp_writable_theme_mods", ...).');
+                }
+
+                $previous = get_theme_mod($mod_name);
+                $value = $args['value'] ?? null;
+                set_theme_mod($mod_name, $value);
+                return [
+                    'mod_name'       => $mod_name,
+                    'previous_value' => $previous,
+                    'new_value'      => get_theme_mod($mod_name),
+                ];
+
+            case 'wp_get_custom_css':
+                $theme_slug = isset($args['theme_slug']) ? sanitize_key($args['theme_slug']) : get_stylesheet();
+                $css = wp_get_custom_css($theme_slug);
+                $post = wp_get_custom_css_post($theme_slug);
+                return [
+                    'css'        => (string) $css,
+                    'theme_slug' => $theme_slug,
+                    'post_id'    => $post ? (int) $post->ID : 0,
+                ];
+
+            case 'wp_update_custom_css':
+                if (!current_user_can('unfiltered_html')) {
+                    throw new \Exception('unfiltered_html capability required to update custom CSS.');
+                }
+                $rmcp_settings = get_option('royal_mcp_settings', []);
+                if (empty($rmcp_settings['allow_theme_writes'])) {
+                    throw new \Exception('Theme writes are disabled. Enable "Allow AI to modify theme appearance" under Royal MCP > Settings.');
+                }
+                $css = $args['css'] ?? '';
+                if (!is_string($css)) throw new \Exception('css must be a string.');
+                $theme_slug = isset($args['theme_slug']) ? sanitize_key($args['theme_slug']) : get_stylesheet();
+                $result = wp_update_custom_css_post($css, ['stylesheet' => $theme_slug]);
+                if (is_wp_error($result)) throw new \Exception(esc_html($result->get_error_message()));
+                return [
+                    'success'    => true,
+                    'post_id'    => (int) $result->ID,
+                    'theme_slug' => $theme_slug,
+                    'byte_count' => strlen($css),
+                ];
 
             default:
                 // Route to integration handlers
