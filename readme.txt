@@ -1,10 +1,10 @@
-=== Royal MCP ===
+=== Royal MCP – Secure AI Connector for Claude, ChatGPT & Gemini ===
 Contributors: royalpluginsteam
 Donate link: https://www.royalplugins.com
 Tags: mcp, ai, claude, chatgpt, mcp-server
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -95,6 +95,19 @@ Royal MCP is a complete, production-ready MCP server that predates the official 
 * **AWS Bedrock** — Claude, Llama, Titan models
 * **Ollama / LM Studio** — Local self-hosted models (no external data transmission)
 * **Custom MCP Servers** — Connect to any MCP-compatible endpoint
+
+= Compatible Clients & Frameworks =
+
+Royal MCP works with any MCP-compliant client, IDE, or AI agent framework — no per-tool configuration required:
+
+* **Desktop AI apps** — Claude Desktop (native MCP connector via OAuth 2.0), ChatGPT Desktop, Gemini Advanced.
+* **AI code IDEs** — Claude Code, VS Code (with MCP extension), Cursor, Windsurf, Continue, Cline, Zed, JetBrains AI Assistant.
+* **API testing tools** — Postman, Bruno, Insomnia (use the API key in the `X-Royal-MCP-API-Key` header).
+* **Custom field plugins** — Advanced Custom Fields (ACF), MetaBox, JetEngine, Pods, CPT UI, Custom Field Suite. The `wp_get_post_meta` / `wp_update_post_meta` tools read and write any custom field, so AI agents can populate ACF fields just like a human editor.
+* **Page builders** — Elementor, Divi, Beaver Builder, Bricks, Gutenberg, Spectra, Stackable. Post content stored by builders is fully readable and writable by AI.
+* **Multilingual** — WPML, Polylang, TranslatePress, qTranslate. Translated posts appear as separate posts and can be read or written via the standard post tools.
+* **AI agent frameworks** — LangChain, AutoGen, CrewAI, LlamaIndex, Haystack — any MCP-compatible framework can call Royal MCP's tools.
+* **AI app platforms** — Anthropic Console, OpenAI Playground, Google AI Studio, Vertex AI, Azure AI Studio, Amazon Bedrock Console.
 
 = MCP Spec Compliance =
 
@@ -196,6 +209,34 @@ Yes. Royal MCP supports Ollama and LM Studio for fully local AI inference. When 
 
 Royal MCP performs a clean uninstall. All plugin options, database tables (activity logs), transients, and user meta are removed. No orphaned data is left behind.
 
+= Does Royal MCP work with Claude Code, VS Code, Cursor, Windsurf, or other AI IDEs? =
+
+Yes. Any MCP-compliant client can connect to Royal MCP. Configure your IDE or client with the MCP server URL (`https://yoursite.com/wp-json/royal-mcp/v1/mcp`) and the API key (sent in the `X-Royal-MCP-API-Key` header). Claude Desktop additionally supports the native "Add Connector" OAuth 2.0 flow, which Royal MCP handles via Dynamic Client Registration (RFC 7591) — no manual API key management required on that path. The same OAuth flow works in any client that follows MCP 2025-03-26 spec.
+
+= Does Royal MCP work with custom fields, ACF, MetaBox, JetEngine, Pods, or CPT UI? =
+
+Yes. Royal MCP exposes WordPress's standard `wp_get_post_meta`, `wp_update_post_meta`, and `wp_delete_post_meta` tools, which read and write any custom field — including Advanced Custom Fields (ACF), MetaBox, JetEngine, Pods, CPT UI, and Custom Field Suite. AI agents can populate ACF fields, set repeater rows, update flexible content blocks, and read computed fields just like a human editor working in the WordPress admin.
+
+= Will Royal MCP slow down my WordPress site? =
+
+No. The MCP endpoint is a REST route that runs only when an authenticated AI client makes a request — it does not run on visitor-facing pages, frontend templates, or admin screens (except its own settings page). The activity log uses a single indexed database table and writes asynchronously after the response is sent. Rate limiting (60 requests/minute per IP) prevents accidental overload.
+
+= Does Royal MCP work on WordPress multisite networks? =
+
+Yes, on a per-site basis. Each site in a multisite network has its own API key, its own activity log, and its own settings. AI clients connect to a specific site's MCP endpoint — Royal MCP does not bridge requests between sites in the network.
+
+= Can I limit which posts, pages, or post types AI can access? =
+
+Yes. The `wp_get_posts` and `wp_create_post` tools accept a `post_type` parameter and validate it against registered public post types, so private or internal post types are not exposed. Plugin authors can disable specific tools entirely with the `royal_mcp_disabled_tools` filter, or scope the option-write allowlist with `royal_mcp_writable_options`. WordPress's standard capability checks also apply to every tool call.
+
+= Does Royal MCP work with WPML, Polylang, or TranslatePress for multilingual content? =
+
+Yes. Translated posts appear as separate WordPress posts (each with its own ID and language meta) and are readable or writable via the standard `wp_get_posts`, `wp_create_post`, and `wp_update_post` tools. AI agents can list posts in a specific language by filtering on the language meta key, or translate a post and write the corresponding translation by ID.
+
+= How do I monitor what AI is doing on my site? =
+
+Every authenticated MCP request is logged to the Royal MCP activity log with timestamp, client IP, tool name, parameters (sensitive values redacted), and response status. The log is filterable by time range, client, tool, or status code, and exportable to CSV. The log page refreshes via AJAX so you can watch active sessions in real time.
+
 == Screenshots ==
 
 1. Main settings page with API key and platform overview
@@ -206,6 +247,10 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 6. OAuth consent screen for Claude Desktop connector
 
 == Changelog ==
+
+= 1.4.8 =
+* Fix: Custom connector setup in Claude no longer fails with "Unknown client_id" on sites that were updated from a pre-1.4.0 build without ever being deactivated/reactivated. The OAuth tables are now created on plugin upgrade, not just on first activation.
+* Fix: Dynamic Client Registration (`POST /register`) now returns a real 500 with the underlying database error if the write fails, instead of returning a fake 201 with a client_id that was never persisted.
 
 = 1.4.7 =
 * Tags: refreshed readme tags for better WordPress.org discoverability — replaced low-usage multi-word phrases with `mcp`, `ai`, `claude`, `chatgpt`, `mcp-server`.
@@ -308,6 +353,9 @@ Royal MCP performs a clean uninstall. All plugin options, database tables (activ
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.8 =
+Fixes a setup failure that hit users who updated from a pre-1.4.0 build: the Claude custom connector flow returned "Unknown client_id" because the OAuth tables were never created on update. Recommended for anyone who has not been able to add Royal MCP as a Claude connector.
 
 = 1.4.7 =
 New: AI assistants can now read plugin settings (sensitive keys redacted) and write to allowlisted WordPress options when enabled. New "Allow AI to write WordPress options" toggle is OFF by default; turn it on under Royal MCP > Settings to opt in.

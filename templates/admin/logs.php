@@ -13,8 +13,6 @@ $royal_mcp_total_pages = ceil($royal_mcp_total_items / $royal_mcp_per_page);
 <div class="wrap royal-mcp-logs">
     <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
 
-    <?php \Royal_MCP\Admin\Settings_Page::render_founders_banner(); ?>
-
     <div class="tablenav top">
         <div class="alignleft actions">
             <form method="get">

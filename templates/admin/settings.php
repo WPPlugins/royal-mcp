@@ -14,17 +14,6 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
 <div class="wrap royal-mcp-settings">
     <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
 
-    <div class="royal-mcp-docs-banner">
-        <span class="dashicons dashicons-book-alt"></span>
-        <span><?php esc_html_e('Need help getting started?', 'royal-mcp'); ?></span>
-        <a href="https://royalplugins.com/support/royal-mcp/" target="_blank" class="button button-primary">
-            <?php esc_html_e('View Documentation', 'royal-mcp'); ?>
-            <span class="dashicons dashicons-external" style="margin-top: 3px;"></span>
-        </a>
-    </div>
-
-    <?php \Royal_MCP\Admin\Settings_Page::render_founders_banner(); ?>
-
     <?php settings_errors(); ?>
 
     <form method="post" action="options.php" id="royal-mcp-settings-form">
@@ -506,6 +495,8 @@ $royal_mcp_configured_platforms = $royal_mcp_settings['platforms'] ?? [];
 
         <?php submit_button(); ?>
     </form>
+
+    <?php \Royal_MCP\Admin\Settings_Page::render_founders_banner(); ?>
 </div>
 
 <!-- Platform Item Template -->

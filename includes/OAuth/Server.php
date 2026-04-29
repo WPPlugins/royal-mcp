@@ -146,6 +146,10 @@ class Server {
 
         $client = Token_Store::register_client( $body );
 
+        if ( is_wp_error( $client ) ) {
+            $this->json_error( 'server_error', $client->get_error_message(), 500 );
+        }
+
         $this->json_response( $client, 201 );
     }
 

@@ -35,20 +35,40 @@ class Settings_Page {
             add_query_arg('royal_mcp_dismiss_founders', '1'),
             'royal_mcp_dismiss_founders'
         );
+
+        $plugins = [
+            ['icon' => 'shield-alt',  'name' => __('GuardPress Pro', 'royal-mcp'),       'url' => 'https://royalplugins.com/guardpress/'],
+            ['icon' => 'superhero',   'name' => __('ForgeCache', 'royal-mcp'),           'url' => 'https://royalplugins.com/forgecache/'],
+            ['icon' => 'database',    'name' => __('SiteVault Pro', 'royal-mcp'),        'url' => 'https://royalplugins.com/sitevault/'],
+            ['icon' => 'chart-line',  'name' => __('SEObolt Pro', 'royal-mcp'),          'url' => 'https://royalplugins.com/seobolt/'],
+            ['icon' => 'feedback',    'name' => __('FormForge Pro', 'royal-mcp'),        'url' => 'https://royalplugins.com/formforge/'],
+            ['icon' => 'groups',      'name' => __('Royal Affiliate Pro', 'royal-mcp'),  'url' => 'https://royalplugins.com/royal-affiliates/'],
+        ];
         ?>
         <div class="royal-mcp-founders-banner">
-            <span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
-            <span class="royal-mcp-founders-text">
-                <strong><?php esc_html_e('Royal Plugins Founders Bundle', 'royal-mcp'); ?></strong>
-                <?php esc_html_e('— 6 premium plugins, one bundle: GuardPress Pro, ForgeCache, SiteVault Pro, SEObolt Pro, FormForge Pro, Royal Affiliate Pro.', 'royal-mcp'); ?>
-            </span>
-            <a href="https://royalplugins.com/founders/" target="_blank" rel="noopener noreferrer" class="button button-primary">
-                <?php esc_html_e('View bundle', 'royal-mcp'); ?>
-                <span class="dashicons dashicons-external" aria-hidden="true" style="margin-top: 3px;"></span>
-            </a>
             <a href="<?php echo esc_url($dismiss_url); ?>" class="royal-mcp-founders-dismiss" aria-label="<?php esc_attr_e('Dismiss this notice', 'royal-mcp'); ?>">
                 <span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
             </a>
+            <div class="royal-mcp-founders-left">
+                <span class="royal-mcp-founders-eyebrow">
+                    <span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
+                    <?php esc_html_e('Founders Pricing', 'royal-mcp'); ?>
+                </span>
+                <h2 class="royal-mcp-founders-title"><?php esc_html_e('Royal Plugins Founders Bundle', 'royal-mcp'); ?></h2>
+                <p class="royal-mcp-founders-subtitle"><?php esc_html_e('All 6 premium plugins. Lifetime updates. One bundle, one purchase. Built by the team behind Royal MCP.', 'royal-mcp'); ?></p>
+                <a href="https://royalplugins.com/founders/" target="_blank" rel="noopener noreferrer" class="royal-mcp-founders-cta-primary">
+                    <?php esc_html_e('View bundle', 'royal-mcp'); ?>
+                    <span class="dashicons dashicons-arrow-right-alt" aria-hidden="true"></span>
+                </a>
+            </div>
+            <div class="royal-mcp-founders-grid">
+                <?php foreach ($plugins as $plugin) : ?>
+                    <a href="<?php echo esc_url($plugin['url']); ?>" target="_blank" rel="noopener noreferrer" class="royal-mcp-founders-grid-item">
+                        <span class="dashicons dashicons-<?php echo esc_attr($plugin['icon']); ?>" aria-hidden="true"></span>
+                        <span class="royal-mcp-founders-grid-item-name"><?php echo esc_html($plugin['name']); ?></span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
         </div>
         <?php
     }

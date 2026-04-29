@@ -272,7 +272,7 @@ class Token_Store {
      * Register a new OAuth client.
      *
      * @param array $data Client registration data.
-     * @return array The stored client record (with generated client_id).
+     * @return array|\WP_Error Stored client record on success, WP_Error if the DB write failed.
      */
     public static function register_client( array $data ) {
         global $wpdb;
@@ -298,7 +298,7 @@ class Token_Store {
             : 'authorization_code';
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $wpdb->insert(
+        $inserted = $wpdb->insert(
             self::clients_table(),
             [
                 'client_id'                  => $client_id,
@@ -310,6 +310,14 @@ class Token_Store {
             ],
             [ '%s', '%s', '%s', '%s', '%s', '%s' ]
         );
+
+        if ( false === $inserted ) {
+            return new \WP_Error(
+                'royal_mcp_register_failed',
+                'Failed to persist client registration. The OAuth tables may be missing — deactivate and reactivate Royal MCP to recreate them.',
+                [ 'db_error' => $wpdb->last_error ]
+            );
+        }
 
         $result = [
             'client_id'                  => $client_id,

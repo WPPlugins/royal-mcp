@@ -3,7 +3,7 @@
  * Plugin Name: Royal MCP
  * Plugin URI: https://royalplugins.com/support/royal-mcp/
  * Description: Integrate Model Context Protocol (MCP) servers with WordPress to enable LLM interactions with your site
- * Version: 1.4.7
+ * Version: 1.4.8
  * Author: Royal Plugins
  * Author URI: https://www.royalplugins.com
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('ROYAL_MCP_VERSION', '1.4.7');
+define('ROYAL_MCP_VERSION', '1.4.8');
 define('ROYAL_MCP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('ROYAL_MCP_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('ROYAL_MCP_PLUGIN_FILE', __FILE__);
@@ -64,6 +64,7 @@ class Royal_MCP_Plugin {
         register_activation_hook(__FILE__, [$this, 'activate']);
         register_deactivation_hook(__FILE__, [$this, 'deactivate']);
 
+        add_action('plugins_loaded', [$this, 'maybe_upgrade_db'], 5);
         add_action('plugins_loaded', [$this, 'init']);
         add_action('rest_api_init', [$this, 'register_rest_routes']);
         add_action('rest_api_init', [$this, 'register_mcp_endpoint']);
@@ -124,6 +125,25 @@ class Royal_MCP_Plugin {
         // Schedule daily token cleanup.
         if ( ! wp_next_scheduled( 'royal_mcp_token_cleanup' ) ) {
             wp_schedule_event( time(), 'daily', 'royal_mcp_token_cleanup' );
+        }
+
+        // Mark schema as current so the runtime migration check is a no-op for fresh installs.
+        update_option('royal_mcp_db_version', ROYAL_MCP_VERSION);
+    }
+
+    /**
+     * Runtime schema check. register_activation_hook only fires on activation, so plugins
+     * that ship new tables via an update never run create_tables() on existing installs.
+     * This heals any install where the DB version doesn't match the plugin version.
+     */
+    public function maybe_upgrade_db() {
+        if (get_option('royal_mcp_db_version') === ROYAL_MCP_VERSION) {
+            return;
+        }
+
+        if (class_exists('\Royal_MCP\OAuth\Token_Store')) {
+            \Royal_MCP\OAuth\Token_Store::create_tables();
+            update_option('royal_mcp_db_version', ROYAL_MCP_VERSION);
         }
     }
 
