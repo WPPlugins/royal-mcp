@@ -4,7 +4,7 @@ Donate link: https://www.royalplugins.com
 Tags: mcp, ai, claude, chatgpt, mcp-server
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.9
+Stable tag: 1.4.10
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -248,6 +248,14 @@ Every authenticated MCP request is logged to the Royal MCP activity log with tim
 
 == Changelog ==
 
+= 1.4.10 =
+* New: Royal Ledger integration (4 tools) — `rl_get_costs`, `rl_create_cost`, `rl_get_renewals`, `rl_get_keys`. Auto-loads when Royal Ledger is active. License key VALUES are never exposed through MCP — only masked previews are returned (decryption requires logging into wp-admin).
+* New: ForgeCache integration (3 tools) — `fc_clear_cache`, `fc_get_cache_stats`, `fc_purge_url`. Auto-loads when ForgeCache is active.
+* New: Royal Links integration (3 tools) — `rlinks_get_links`, `rlinks_create_link`, `rlinks_get_link_stats`. Auto-loads when Royal Links is active.
+* New: SEO meta tools — `wp_get_seo_meta`, `wp_update_seo_meta`. Auto-detects Yoast SEO or Rank Math and reads/writes the active plugin's title, description, focus keyword, robots, and OG fields. Requires `edit_post` capability.
+* New: Permalink structure tools — `wp_get_permalink_structure`, `wp_update_permalink_structure`. Update is gated by the existing "Allow AI to write WordPress options" toggle and `manage_options` capability.
+* New: Post revision tools — `wp_get_post_revisions`, `wp_restore_revision`. Returns revision history with author, date, word count, and lets AI roll a post back to a previous version when the user asks ("revert this post to yesterday's version").
+
 = 1.4.9 =
 * New: Theme appearance tools — `wp_get_active_theme`, `wp_get_theme_mods`, `wp_update_theme_mod`, `wp_get_custom_css`, `wp_update_custom_css`. Theme mod writes are gated by a new "Allow AI to modify theme appearance" admin toggle (off by default) plus a new `royal_mcp_writable_theme_mods` allowlist filter (default empty, opt-in only). Custom CSS writes pass through `wp_kses_post` so script tags are stripped, and require the `unfiltered_html` capability.
 * New: Menu item CRUD — `wp_create_menu_item`, `wp_update_menu_item`, `wp_delete_menu_item`, `wp_reorder_menu_items`. AI agents can build and reorganize navigation menus directly. All four require the `edit_theme_options` capability.
@@ -359,6 +367,9 @@ Every authenticated MCP request is logged to the Royal MCP activity log with tim
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.4.10 =
+Adds 16 new MCP tools: Royal Ledger, ForgeCache, and Royal Links ecosystem integrations (auto-load when each host plugin is active), SEO meta (Yoast or Rank Math auto-routed), permalink structure read/update, and post revision history + restore. No breaking changes.
 
 = 1.4.9 =
 Adds 13 new MCP tools across three groups: theme appearance (5), menu item CRUD (4), and comment moderation (4). Theme writes are gated by a new admin toggle plus an opt-in allowlist filter, mirroring the 1.4.7 wp_update_option safety pattern. No breaking changes.

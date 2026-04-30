@@ -4,6 +4,9 @@ namespace Royal_MCP\MCP;
 use Royal_MCP\Integrations\WooCommerce as WooIntegration;
 use Royal_MCP\Integrations\GuardPress as GPIntegration;
 use Royal_MCP\Integrations\SiteVault as SVIntegration;
+use Royal_MCP\Integrations\RoyalLedger as RLIntegration;
+use Royal_MCP\Integrations\ForgeCache as FCIntegration;
+use Royal_MCP\Integrations\RoyalLinks as RLinksIntegration;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -410,12 +413,27 @@ class Server {
             ['name' => 'wp_update_theme_mod', 'description' => 'Update a single theme customizer setting. Requires the "Allow AI to modify theme appearance" admin toggle AND the mod name must be in the allowlist (extend via the royal_mcp_writable_theme_mods filter).', 'inputSchema' => ['type' => 'object', 'properties' => ['mod_name' => ['type' => 'string'], 'value' => ['description' => 'New value (any JSON type compatible with set_theme_mod)']], 'required' => ['mod_name', 'value']]],
             ['name' => 'wp_get_custom_css', 'description' => 'Get the active theme\'s custom CSS', 'inputSchema' => ['type' => 'object', 'properties' => ['theme_slug' => ['type' => 'string', 'description' => 'Theme slug (defaults to active theme)']]]],
             ['name' => 'wp_update_custom_css', 'description' => 'Update the active theme\'s custom CSS. CSS is filtered through wp_kses (script tags stripped). Requires the "Allow AI to modify theme appearance" admin toggle and unfiltered_html capability.', 'inputSchema' => ['type' => 'object', 'properties' => ['css' => ['type' => 'string'], 'theme_slug' => ['type' => 'string', 'description' => 'Theme slug (defaults to active theme)']], 'required' => ['css']]],
+
+            // SEO Meta (auto-detects Yoast SEO or Rank Math)
+            ['name' => 'wp_get_seo_meta', 'description' => 'Get the SEO meta fields for a post (title, description, focus keyword, robots, OG/Twitter overrides). Auto-detects Yoast SEO or Rank Math — returns the active plugin\'s fields. Returns empty values if neither is installed.', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer']], 'required' => ['post_id']]],
+            ['name' => 'wp_update_seo_meta', 'description' => 'Update SEO meta fields on a post. Auto-routes to Yoast or Rank Math based on which is active. Requires edit_post capability on the target post.', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer'], 'title' => ['type' => 'string', 'description' => 'SEO title (replaces the meta title used in browser tabs and SERPs)'], 'description' => ['type' => 'string', 'description' => 'SEO meta description (used in SERPs)'], 'focus_keyword' => ['type' => 'string', 'description' => 'Primary focus keyword for SEO scoring'], 'noindex' => ['type' => 'boolean', 'description' => 'Tell search engines not to index this URL'], 'og_title' => ['type' => 'string', 'description' => 'Open Graph title (Facebook / Slack / LinkedIn previews)'], 'og_description' => ['type' => 'string', 'description' => 'Open Graph description']], 'required' => ['post_id']]],
+
+            // Permalink Structure
+            ['name' => 'wp_get_permalink_structure', 'description' => 'Get the WordPress permalink structure (e.g. /%postname%/, /%year%/%monthnum%/%postname%/). Read-only.', 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass()]],
+            ['name' => 'wp_update_permalink_structure', 'description' => 'Update the WordPress permalink structure. Requires the "Allow AI to write WordPress options" admin toggle. Common values: /%postname%/, /%year%/%monthnum%/%postname%/, /%category%/%postname%/. Changing this rewrites every URL on the site — flushes rewrite rules automatically.', 'inputSchema' => ['type' => 'object', 'properties' => ['structure' => ['type' => 'string', 'description' => 'New permalink structure (e.g. /%postname%/)']], 'required' => ['structure']]],
+
+            // Post Revisions
+            ['name' => 'wp_get_post_revisions', 'description' => 'Get the revision history for a post — list of all saved revisions with author, date, and revision ID. Useful for "what changed?" or "revert to yesterday\'s version" workflows.', 'inputSchema' => ['type' => 'object', 'properties' => ['post_id' => ['type' => 'integer'], 'limit' => ['type' => 'integer', 'description' => 'Max revisions to return (default 20)']], 'required' => ['post_id']]],
+            ['name' => 'wp_restore_revision', 'description' => 'Restore a post to a specific revision. The current post content becomes the previous revision (so it can still be reverted again). Requires edit_post capability on the parent post.', 'inputSchema' => ['type' => 'object', 'properties' => ['revision_id' => ['type' => 'integer']], 'required' => ['revision_id']]],
         ];
 
         // Conditionally add integration tools
         $tools = array_merge( $tools, WooIntegration::get_tools() );
         $tools = array_merge( $tools, GPIntegration::get_tools() );
         $tools = array_merge( $tools, SVIntegration::get_tools() );
+        $tools = array_merge( $tools, RLIntegration::get_tools() );
+        $tools = array_merge( $tools, FCIntegration::get_tools() );
+        $tools = array_merge( $tools, RLinksIntegration::get_tools() );
 
         return $tools;
     }
@@ -1610,6 +1628,164 @@ class Server {
                     'byte_count' => strlen($css),
                 ];
 
+            // ==================== SEO META (Yoast / Rank Math auto-detect) ====================
+            case 'wp_get_seo_meta':
+                $post_id = intval($args['post_id'] ?? 0);
+                if ($post_id <= 0) throw new \Exception('post_id is required.');
+                if (!get_post($post_id)) throw new \Exception('Post not found: ' . esc_html((string) $post_id));
+                $detected = $this->detect_seo_plugin();
+                if ($detected === 'yoast') {
+                    return [
+                        'plugin'         => 'yoast',
+                        'post_id'        => $post_id,
+                        'title'          => (string) get_post_meta($post_id, '_yoast_wpseo_title', true),
+                        'description'    => (string) get_post_meta($post_id, '_yoast_wpseo_metadesc', true),
+                        'focus_keyword'  => (string) get_post_meta($post_id, '_yoast_wpseo_focuskw', true),
+                        'noindex'        => get_post_meta($post_id, '_yoast_wpseo_meta-robots-noindex', true) === '1',
+                        'og_title'       => (string) get_post_meta($post_id, '_yoast_wpseo_opengraph-title', true),
+                        'og_description' => (string) get_post_meta($post_id, '_yoast_wpseo_opengraph-description', true),
+                    ];
+                }
+                if ($detected === 'rankmath') {
+                    return [
+                        'plugin'         => 'rankmath',
+                        'post_id'        => $post_id,
+                        'title'          => (string) get_post_meta($post_id, 'rank_math_title', true),
+                        'description'    => (string) get_post_meta($post_id, 'rank_math_description', true),
+                        'focus_keyword'  => (string) get_post_meta($post_id, 'rank_math_focus_keyword', true),
+                        'noindex'        => strpos((string) get_post_meta($post_id, 'rank_math_robots', true), 'noindex') !== false,
+                        'og_title'       => (string) get_post_meta($post_id, 'rank_math_facebook_title', true),
+                        'og_description' => (string) get_post_meta($post_id, 'rank_math_facebook_description', true),
+                    ];
+                }
+                return [
+                    'plugin'  => 'none',
+                    'post_id' => $post_id,
+                    'note'    => 'No SEO plugin (Yoast SEO or Rank Math) detected on this site.',
+                ];
+
+            case 'wp_update_seo_meta':
+                $post_id = intval($args['post_id'] ?? 0);
+                if ($post_id <= 0) throw new \Exception('post_id is required.');
+                if (!get_post($post_id)) throw new \Exception('Post not found: ' . esc_html((string) $post_id));
+                if (!current_user_can('edit_post', $post_id)) {
+                    throw new \Exception('edit_post capability required for this post.');
+                }
+                $detected = $this->detect_seo_plugin();
+                if ($detected === 'none') {
+                    throw new \Exception('No SEO plugin (Yoast SEO or Rank Math) is active. Install one first.');
+                }
+                $field_map = $detected === 'yoast'
+                    ? [
+                        'title'          => '_yoast_wpseo_title',
+                        'description'    => '_yoast_wpseo_metadesc',
+                        'focus_keyword'  => '_yoast_wpseo_focuskw',
+                        'og_title'       => '_yoast_wpseo_opengraph-title',
+                        'og_description' => '_yoast_wpseo_opengraph-description',
+                    ]
+                    : [
+                        'title'          => 'rank_math_title',
+                        'description'    => 'rank_math_description',
+                        'focus_keyword'  => 'rank_math_focus_keyword',
+                        'og_title'       => 'rank_math_facebook_title',
+                        'og_description' => 'rank_math_facebook_description',
+                    ];
+                $updated = [];
+                foreach ($field_map as $arg_key => $meta_key) {
+                    if (array_key_exists($arg_key, $args)) {
+                        $value = sanitize_text_field((string) $args[$arg_key]);
+                        update_post_meta($post_id, $meta_key, $value);
+                        $updated[$arg_key] = $value;
+                    }
+                }
+                if (array_key_exists('noindex', $args)) {
+                    $noindex = (bool) $args['noindex'];
+                    if ($detected === 'yoast') {
+                        update_post_meta($post_id, '_yoast_wpseo_meta-robots-noindex', $noindex ? '1' : '0');
+                    } else {
+                        $robots = (array) get_post_meta($post_id, 'rank_math_robots', true);
+                        if (!is_array($robots)) $robots = [];
+                        $robots = array_filter($robots, fn($r) => $r !== 'noindex' && $r !== 'index');
+                        $robots[] = $noindex ? 'noindex' : 'index';
+                        update_post_meta($post_id, 'rank_math_robots', array_values(array_unique($robots)));
+                    }
+                    $updated['noindex'] = $noindex;
+                }
+                return [
+                    'plugin'  => $detected,
+                    'post_id' => $post_id,
+                    'updated' => $updated,
+                ];
+
+            // ==================== PERMALINK STRUCTURE ====================
+            case 'wp_get_permalink_structure':
+                return [
+                    'permalink_structure' => (string) get_option('permalink_structure', ''),
+                    'category_base'       => (string) get_option('category_base', ''),
+                    'tag_base'            => (string) get_option('tag_base', ''),
+                ];
+
+            case 'wp_update_permalink_structure':
+                $rmcp_settings = get_option('royal_mcp_settings', []);
+                if (empty($rmcp_settings['allow_option_writes'])) {
+                    throw new \Exception('Permalink writes are disabled. Enable "Allow AI to write WordPress options" under Royal MCP > Settings.');
+                }
+                if (!current_user_can('manage_options')) {
+                    throw new \Exception('manage_options capability required.');
+                }
+                $structure = isset($args['structure']) ? sanitize_text_field((string) $args['structure']) : '';
+                if (empty($structure)) {
+                    throw new \Exception('structure is required (e.g. /%postname%/)');
+                }
+                $previous = (string) get_option('permalink_structure', '');
+                global $wp_rewrite;
+                if ($wp_rewrite) {
+                    $wp_rewrite->set_permalink_structure($structure);
+                    $wp_rewrite->flush_rules();
+                } else {
+                    update_option('permalink_structure', $structure);
+                }
+                return [
+                    'success'  => true,
+                    'previous' => $previous,
+                    'current'  => (string) get_option('permalink_structure', ''),
+                ];
+
+            // ==================== POST REVISIONS ====================
+            case 'wp_get_post_revisions':
+                $post_id = intval($args['post_id'] ?? 0);
+                if ($post_id <= 0) throw new \Exception('post_id is required.');
+                if (!get_post($post_id)) throw new \Exception('Post not found.');
+                $limit = min(intval($args['limit'] ?? 20), 100);
+                $revisions = wp_get_post_revisions($post_id, ['number' => $limit]);
+                return array_map(function($r) {
+                    return [
+                        'revision_id'  => (int) $r->ID,
+                        'parent_id'    => (int) $r->post_parent,
+                        'author_id'    => (int) $r->post_author,
+                        'author_name'  => get_the_author_meta('display_name', $r->post_author),
+                        'date'         => $r->post_date,
+                        'title'        => $r->post_title,
+                        'word_count'   => str_word_count(wp_strip_all_tags((string) $r->post_content)),
+                    ];
+                }, array_values($revisions));
+
+            case 'wp_restore_revision':
+                $revision_id = intval($args['revision_id'] ?? 0);
+                if ($revision_id <= 0) throw new \Exception('revision_id is required.');
+                $revision = wp_get_post_revision($revision_id);
+                if (!$revision) throw new \Exception('Revision not found.');
+                if (!current_user_can('edit_post', $revision->post_parent)) {
+                    throw new \Exception('edit_post capability required for the parent post.');
+                }
+                $result = wp_restore_post_revision($revision_id);
+                if (!$result) throw new \Exception('Failed to restore revision.');
+                return [
+                    'success'   => true,
+                    'parent_id' => (int) $revision->post_parent,
+                    'restored_revision_id' => $revision_id,
+                ];
+
             default:
                 // Route to integration handlers
                 if ( strpos( $name, 'wc_' ) === 0 ) {
@@ -1621,6 +1797,15 @@ class Server {
                 if ( strpos( $name, 'sv_' ) === 0 ) {
                     return SVIntegration::execute_tool( $name, $args );
                 }
+                if ( strpos( $name, 'rl_' ) === 0 ) {
+                    return RLIntegration::execute_tool( $name, $args );
+                }
+                if ( strpos( $name, 'fc_' ) === 0 ) {
+                    return FCIntegration::execute_tool( $name, $args );
+                }
+                if ( strpos( $name, 'rlinks_' ) === 0 ) {
+                    return RLinksIntegration::execute_tool( $name, $args );
+                }
                 throw new \Exception('Unknown tool: ' . esc_html($name));
         }
     }
@@ -1628,6 +1813,21 @@ class Server {
     /**
      * Set or remove the featured image on a post. media_id=0 removes it.
      */
+    /**
+     * Detect which SEO plugin is active.
+     *
+     * @return string 'yoast', 'rankmath', or 'none'.
+     */
+    private function detect_seo_plugin() {
+        if ( defined( 'WPSEO_VERSION' ) || class_exists( 'WPSEO_Options' ) ) {
+            return 'yoast';
+        }
+        if ( defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath' ) ) {
+            return 'rankmath';
+        }
+        return 'none';
+    }
+
     private function apply_featured_media($post_id, $media_id) {
         if ($media_id <= 0) {
             delete_post_thumbnail($post_id);
