@@ -233,18 +233,28 @@ class Settings_Page {
             return;
         }
 
+        // Use filemtime() appended to the version string so intra-version patches
+        // bust CDN / immutable browser caches. Plain ROYAL_MCP_VERSION alone is
+        // not enough on Cloudflare-fronted sites where plugin JS/CSS gets cached
+        // with `Cache-Control: immutable, max-age=2592000` — the same ?ver= URL
+        // serves the stale asset for 30 days regardless of hard-refresh.
+        $css_path = ROYAL_MCP_PLUGIN_DIR . 'assets/css/admin.css';
+        $js_path  = ROYAL_MCP_PLUGIN_DIR . 'assets/js/admin.js';
+        $css_ver  = ROYAL_MCP_VERSION . '.' . (file_exists($css_path) ? filemtime($css_path) : '0');
+        $js_ver   = ROYAL_MCP_VERSION . '.' . (file_exists($js_path)  ? filemtime($js_path)  : '0');
+
         wp_enqueue_style(
             'royal-mcp-admin',
             ROYAL_MCP_PLUGIN_URL . 'assets/css/admin.css',
             [],
-            ROYAL_MCP_VERSION
+            $css_ver
         );
 
         wp_enqueue_script(
             'royal-mcp-admin',
             ROYAL_MCP_PLUGIN_URL . 'assets/js/admin.js',
             ['jquery'],
-            ROYAL_MCP_VERSION,
+            $js_ver,
             true
         );
 

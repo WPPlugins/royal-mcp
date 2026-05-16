@@ -514,8 +514,12 @@ jQuery(document).ready(function($) {
     // ==========================================
 
     $('.view-log-details').on('click', function() {
-        const requestData = $(this).data('request');
-        const responseData = $(this).data('response');
+        // Use .attr() rather than .data() — jQuery's .data() auto-parses
+        // JSON-looking attribute values into JavaScript objects, which then
+        // crash JSON.parse() and render as "[object Object]" in the modal.
+        // .attr() returns the raw string value of the HTML attribute.
+        const requestData = $(this).attr('data-request') || '';
+        const responseData = $(this).attr('data-response') || '';
 
         try {
             const formattedRequest = JSON.stringify(JSON.parse(requestData), null, 2);
