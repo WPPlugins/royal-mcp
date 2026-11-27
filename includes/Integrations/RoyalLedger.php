@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class RoyalLedger {
 
+	/** Royal Ledger's items table, without the site prefix. */
+	const ITEMS_TABLE = 'rledger_items';
+
 	/**
 	 * Check if Royal Ledger is available.
 	 */
@@ -28,9 +31,11 @@ class RoyalLedger {
 	 * Get tool definitions for MCP tools/list response.
 	 */
 	public static function get_tools() {
-		if ( ! self::is_available() ) {
-			return [];
-		}
+		// Always register so tools appear in MCP tools/list regardless of the
+		// underlying plugin activation state. execute_tool gates at call time
+		// with a clean 'not active' throw. Prevents ghost-tools UX where
+		// activating a plugin post-MCP-connection requires the client to
+		// reconnect before the tools become discoverable.
 
 		return [
 			[
@@ -65,17 +70,19 @@ class RoyalLedger {
 			],
 			[
 				'name'        => 'rl_get_renewals',
-				'description' => 'Get upcoming Royal Ledger renewals within N days. Useful for "what subscriptions am I about to be charged for?" queries.',
+				'description' => 'Get Royal Ledger renewals: the next ones by date, or those within N days with days, and overdue ones with include_past_due. Useful for "what subscriptions am I about to be charged for?" queries.',
 				'inputSchema' => [
 					'type'       => 'object',
 					'properties' => [
-						'limit' => [ 'type' => 'integer', 'description' => 'Max renewals to return (default 10)' ],
+						'limit'            => [ 'type' => 'integer', 'description' => 'Max renewals to return (default 10, max 100)' ],
+						'days'             => [ 'type' => 'integer', 'description' => 'Only renewals within this many days from today (0 to 3650).' ],
+						'include_past_due' => [ 'type' => 'boolean', 'description' => 'Also return active items whose renewal date has passed. Default false.' ],
 					],
 				],
 			],
 			[
 				'name'        => 'rl_get_keys',
-				'description' => 'List license keys stored in the Royal Ledger vault. Returns key name, associated cost item, masked preview (first 4 + last 4 chars), and expiry date. RAW DECRYPTED KEYS ARE NEVER RETURNED — that requires logging into the admin.',
+				'description' => 'List license keys stored in the Royal Ledger vault. Returns key name, associated cost item, masked preview (last 4 chars), and expiry date. RAW DECRYPTED KEYS ARE NEVER RETURNED — that requires logging into the admin.',
 				'inputSchema' => [
 					'type'       => 'object',
 					'properties' => [
@@ -88,6 +95,37 @@ class RoyalLedger {
 	}
 
 	/**
+	 * Active items to list as renewals, from the tool's window arguments.
+	 *
+	 * @param array $args  Tool arguments.
+	 * @param int   $limit Row limit.
+	 * @return array
+	 * @throws \Royal_MCP\MCP\Support\Tool_Refusal When days is not a whole number in range.
+	 */
+	private static function renewals_in_window( $args, $limit ) {
+		$has_days = array_key_exists( 'days', $args );
+		$past_due = ! empty( $args['include_past_due'] );
+		if ( ! $has_days && ! $past_due ) {
+			return \RLEDGER_Items::get_upcoming_renewals( $limit );
+		}
+		global $wpdb;
+		$table = $wpdb->prefix . self::ITEMS_TABLE;
+		$where = "status = 'active' AND renewal_date IS NOT NULL";
+		if ( ! $past_due ) {
+			$where .= ' AND renewal_date >= CURDATE()';
+		}
+		if ( $has_days ) {
+			$days = $args['days'];
+			if ( ( ! is_int( $days ) && ! ( is_string( $days ) && ctype_digit( $days ) ) ) || (int) $days < 0 || (int) $days > 3650 ) {
+				throw new \Royal_MCP\MCP\Support\Tool_Refusal( 'invalid_args', 'days must be a whole number from 0 to 3650.' );
+			}
+			$where .= $wpdb->prepare( ' AND renewal_date <= DATE_ADD( CURDATE(), INTERVAL %d DAY )', (int) $days );
+		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table from wpdb prefix; $where built above with prepare
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$where} ORDER BY renewal_date ASC LIMIT %d", $limit ) );
+	}
+
+	/**
 	 * Execute a Royal Ledger MCP tool.
 	 *
 	 * @param string $name Tool name.
@@ -96,14 +134,29 @@ class RoyalLedger {
 	 * @throws \Exception If tool fails.
 	 */
 	public static function execute_tool( $name, $args ) {
+		// umbrella cap check fires BEFORE the active-check. Every
+		// Royal Ledger tool gates on manage_options at the per-case level
+		// (financial bookkeeping data is admin-tier), so we hoist the same
+		// check to the umbrella — a Subscriber-tier OAuth Bearer is denied
+		// uniformly instead of leaking integration presence via "not active".
+		if ( ! current_user_can( 'manage_options' ) ) {
+			throw new \Exception( 'You do not have permission to use Royal Ledger tools.' );
+		}
+
 		if ( ! self::is_available() ) {
 			throw new \Exception( 'Royal Ledger is not active' );
 		}
 
 		switch ( $name ) {
 			case 'rl_get_costs':
+				// Royal Ledger holds financial bookkeeping (costs,
+				// renewals, licensed-products). manage_options matches the
+				// plugin's own admin-screen gating.
+				if ( ! current_user_can( 'manage_options' ) ) {
+					throw new \Exception( 'You do not have permission to view Royal Ledger cost data.' );
+				}
 				$query = [
-					'limit'  => min( intval( $args['limit'] ?? 50 ), 200 ),
+					'limit'  => max(1, min( intval( $args['limit'] ?? 50 ), 200 )),
 					'status' => sanitize_text_field( $args['status'] ?? 'active' ),
 				];
 				if ( ! empty( $args['category'] ) ) {
@@ -113,6 +166,9 @@ class RoyalLedger {
 				return array_map( [ __CLASS__, 'format_cost_item' ], $items );
 
 			case 'rl_create_cost':
+				if ( ! current_user_can( 'manage_options' ) ) {
+					throw new \Exception( 'You do not have permission to create Royal Ledger cost entries.' );
+				}
 				$name_arg = sanitize_text_field( $args['name'] ?? '' );
 				if ( empty( $name_arg ) ) {
 					throw new \Exception( 'name is required' );
@@ -122,12 +178,21 @@ class RoyalLedger {
 				if ( ! in_array( $category, $valid, true ) ) {
 					throw new \Exception( 'Invalid category. Allowed: ' . esc_html( implode( ', ', $valid ) ) );
 				}
+				$cycle  = isset( $args['billing_cycle'] ) && '' !== $args['billing_cycle'] ? $args['billing_cycle'] : 'annual';
+				$cycles = method_exists( '\RLEDGER_Items', 'get_billing_cycles' ) ? array_keys( (array) \RLEDGER_Items::get_billing_cycles() ) : [ 'monthly', 'annual', 'one-time', 'lifetime', 'custom' ];
+				if ( ! is_string( $cycle ) || ! in_array( $cycle, $cycles, true ) ) {
+					throw new \Exception( 'billing_cycle must be one of: ' . esc_html( implode( ', ', $cycles ) ) . '.' );
+				}
+				$cost = $args['cost'] ?? 0;
+				if ( ! is_numeric( $cost ) || (float) $cost < 0 ) {
+					throw new \Exception( 'cost must be a number of 0 or more.' );
+				}
 				$data = [
 					'name'          => $name_arg,
 					'category'      => $category,
-					'cost'          => floatval( $args['cost'] ?? 0 ),
+					'cost'          => (float) $cost,
 					'currency'      => sanitize_text_field( $args['currency'] ?? 'USD' ),
-					'billing_cycle' => sanitize_text_field( $args['billing_cycle'] ?? 'annual' ),
+					'billing_cycle' => $cycle,
 					'status'        => 'active',
 				];
 				if ( ! empty( $args['renewal_date'] ) ) {
@@ -136,8 +201,9 @@ class RoyalLedger {
 				if ( ! empty( $args['url'] ) ) {
 					$data['url'] = esc_url_raw( $args['url'] );
 				}
-				if ( ! empty( $args['notes'] ) ) {
-					$data['notes'] = sanitize_textarea_field( $args['notes'] );
+				if ( isset( $args['notes'] ) && is_scalar( $args['notes'] ) && '' !== (string) $args['notes'] ) {
+					// Royal Ledger sanitizes notes itself; a second pass here would only remove more.
+					$data['notes'] = is_scalar( $args['notes'] ) ? (string) $args['notes'] : '';
 				}
 				$item_id = \RLEDGER_Items::create( $data );
 				if ( ! $item_id ) {
@@ -147,8 +213,11 @@ class RoyalLedger {
 				return self::format_cost_item( $created );
 
 			case 'rl_get_renewals':
-				$limit  = min( intval( $args['limit'] ?? 10 ), 100 );
-				$items  = \RLEDGER_Items::get_upcoming_renewals( $limit );
+				if ( ! current_user_can( 'manage_options' ) ) {
+					throw new \Exception( 'You do not have permission to view Royal Ledger renewal data.' );
+				}
+				$limit  = max(1, min( intval( $args['limit'] ?? 10 ), 100 ));
+				$items  = self::renewals_in_window( $args, $limit );
 				return array_map(
 					function ( $item ) {
 						$days_until = $item->renewal_date ? (int) ( ( strtotime( $item->renewal_date ) - time() ) / DAY_IN_SECONDS ) : null;
@@ -161,6 +230,7 @@ class RoyalLedger {
 							'billing_cycle' => $item->billing_cycle,
 							'renewal_date'  => $item->renewal_date,
 							'days_until'    => $days_until,
+							'past_due'      => null !== $days_until && $item->renewal_date < current_time( 'Y-m-d' ),
 							'url'           => $item->url,
 						];
 					},
@@ -168,10 +238,16 @@ class RoyalLedger {
 				);
 
 			case 'rl_get_keys':
+				// license-key listings (even masked) are admin-only.
+				// The masked preview still reveals the existence + prefix of
+				// every license key on the site.
+				if ( ! current_user_can( 'manage_options' ) ) {
+					throw new \Exception( 'You do not have permission to view Royal Ledger license keys.' );
+				}
 				if ( ! class_exists( 'RLEDGER_Keys' ) ) {
 					throw new \Exception( 'RLEDGER_Keys class not loaded' );
 				}
-				$query = [ 'limit' => min( intval( $args['limit'] ?? 50 ), 200 ) ];
+				$query = [ 'limit' => max(1, min( intval( $args['limit'] ?? 50 ), 200 )) ];
 				if ( ! empty( $args['item_id'] ) ) {
 					$query['item_id'] = intval( $args['item_id'] );
 				}
@@ -183,7 +259,8 @@ class RoyalLedger {
 						if ( method_exists( '\RLEDGER_Keys', 'get_decrypted' ) && method_exists( '\RLEDGER_Keys', 'mask_key' ) ) {
 							$decrypted_obj = \RLEDGER_Keys::get_decrypted( $key->id );
 							if ( $decrypted_obj && ! empty( $decrypted_obj->license_key ) && is_string( $decrypted_obj->license_key ) ) {
-								$preview = \RLEDGER_Keys::mask_key( $decrypted_obj->license_key );
+								// The last four characters only: a short key would otherwise come back mostly in clear.
+								$preview = strlen( $decrypted_obj->license_key ) >= 12 ? '****' . substr( $decrypted_obj->license_key, -4 ) : '****';
 							}
 						}
 						return [

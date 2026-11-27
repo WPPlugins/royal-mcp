@@ -1,205 +1,232 @@
-=== Royal MCP – Secure AI Connector for Claude, ChatGPT & Gemini ===
+=== Royal MCP – Secure AI Connector for Claude, ChatGPT & any LLM via MCP ===
 Contributors: royalpluginsteam
 Donate link: https://www.royalplugins.com
 Tags: mcp, ai, claude, chatgpt, elementor
 Requires at least: 5.8
-Tested up to: 7.0
-Stable tag: 1.4.23
+Tested up to: 7.2
+Stable tag: 2.0.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Preview-On-WordPress-Playground: yes
 
-The security-first MCP server for WordPress. Connect Claude, ChatGPT, and Gemini with API key auth, rate limiting, activity logging, and Elementor page cloning tools.
+Connect Claude, ChatGPT or any AI app to WordPress. Drafts only mode, access levels per app and a 72-hour undo. 400+ tools, self-hosted.
 
 == Description ==
 
-https://youtu.be/8Wbr0ReLpok
+**Let Claude, ChatGPT or any AI Agent work on your WordPress site, while you decide what it may touch. Free and 100% self-hosted. 400+ MCP tools.**
 
-Royal MCP is a security-first Model Context Protocol (MCP) server for WordPress. It gives AI platforms like Claude, ChatGPT, and Google Gemini structured access to your WordPress content — with authentication, rate limiting, and audit logging that most MCP implementations skip entirely.
+[Royal MCP](https://royalplugins.com/royal-mcp/) is a free WordPress MCP plugin. It turns your site into an MCP server, so the AI app you already use can write and edit posts, update products, fill in SEO fields and edit Elementor or Divi pages when you ask it to. You choose how far each app can go, you can see what it changed, and tracked changes can be undone for 72 hours.
 
-According to [recent security research](https://mcpplaygroundonline.com/blog/mcp-server-security-complete-guide-2026), 41% of public MCP servers have no authentication and respond to tool calls without any credentials. Royal MCP takes the opposite approach: every MCP session requires an API key, every request is rate-limited, and every interaction is logged.
+= You stay in control =
 
-= Why Security Matters for MCP =
+* **Start in Drafts only** - the AI can write and edit drafts, while publishing, live pages and site settings are refused until you allow them.
+* **Set access for each app** - apps sign in with OAuth 2.1. Give each one Full, Read-only or Drafts only access, and make new apps wait for your approval before they can connect.
+* **See what changed** - Recent Changes lists each AI edit with the value before and after, and the Activity Log records every tool call.
+* **Undo it** - tracked changes to content, settings, menus, WooCommerce, Elementor and Divi can be reversed for 72 hours, and undo will not write over edits made after the AI's change unless you tell it to.
+* **Risky tools start off** - affiliate payouts, mail sends and bulk store changes stay off on new sites until you switch them on under Royal MCP → Safety → What AI clients may do.
+* **No middleman** - no relay server, no account, no telemetry and no license check. Your AI app talks to your site directly.
 
-MCP gives AI agents the ability to read, create, update, and delete your WordPress content. Without proper authentication, anyone who discovers your MCP endpoint can:
+= New in 2.0 =
 
-* Read all your posts, pages, and media
-* Create or delete content
-* Access user data and plugin information
-* Overwhelm your server with rapid-fire requests
+* **Dashboard** - your MCP address with connect steps, what is connected, what AI clients changed lately and which Royal plugins are on the site.
+* **Context** - write down what your site is for, its tone and what to leave alone. Every connected AI client gets it when it connects.
+* **Skills** - switch on a playbook for Elementor, Divi, WooCommerce or SiteVault and connected AI clients read it before that kind of work. Nothing to download.
+* **A shorter tool list** - tools for plugins that are not active on your site are left out, so the AI sees only what it can use.
+* **100 more tools** - plugin and theme management, launch and maintenance reports, page checks, theme colours and fonts, and new plugin integrations.
+* **Safer setting changes** - an AI client can change one part of a plugin setting, and a change that would overwrite a hidden value is refused.
+* **Clearer tools** - every tool has a plain title, long lists come in pages, and dates include their time zone.
 
-Royal MCP prevents all of this with API key authentication on session initialization, timing-safe key comparison, per-IP rate limiting (60 requests/minute), and a full activity log of every MCP interaction.
+= What you can ask for =
 
-= 67 Core Tools + 55 Integration Tools =
+* "Turn these notes into a blog post and save it as a draft for me to review."
+* "Which of my products have no description? Write one for each."
+* "Put every product in the Hoodies category on sale at 20% off and list the old prices."
+* "Find the posts that are missing a meta description and fill them in."
+* "Change the phone number on every Elementor page that shows the old one."
+* "Why did the site throw a PHP error this morning?"
+* "Show me what you changed today, then undo the last one."
 
-**WordPress Core (67 tools):**
+Royal MCP has 400+ MCP tools: 147 for WordPress itself and 274 across 51 plugins, including WooCommerce, Elementor, Divi, Advanced Custom Fields and Yoast SEO. The full list is further down this page.
 
-* Posts — create, read, update, delete, search, count (any registered public post type, featured images supported)
-* Pages — full CRUD with parent page support
-* Post Types — discover all registered public post types on the site
-* Post Revisions — list revision history and roll a post back to any prior version
-* Media — browse, upload from URL or base64, update alt text/caption/title/description, set as featured image, delete
-* Comments — create, read, delete; full moderation suite (list pending, approve, mark spam, trash)
-* Users — display names and roles (emails and usernames are not exposed)
-* Categories & Tags & Custom Taxonomies — create, update (rename/re-slug/edit/move), delete, assign, count, discover all registered taxonomies
-* Term Meta — read, update, delete (most useful for Yoast / Rank Math / AIOSEO term-level SEO meta)
-* Menus — list menus, list menu items, create / update / delete / reorder menu items
-* Post Meta — read, update, delete custom fields (works with ACF, MetaBox, JetEngine, Pods, CPT UI)
-* SEO Meta — read and write Yoast SEO or Rank Math title/description/focus keyword/robots/OG fields (auto-detects active SEO plugin)
-* Site Info — site name, description, WordPress version, timezone
-* Plugins & Themes — list installed plugins and themes with active status
-* Theme Appearance — get active theme, read/write theme mods (gated by admin toggle + allowlist), read/write Custom CSS
-* Search — full-text content search across post types
-* Permalink Structure — read and update permalink settings (gated by admin toggle)
-* Options — read allowlisted core options, read full plugin settings by slug (sensitive keys redacted), and write to allowlisted options when an admin enables it
+= Connect Claude to WordPress =
 
-= Plugin Integrations (Conditional) =
+1. Install Royal MCP and turn it on under Royal MCP → Connections → Connection settings.
+2. Copy the MCP Server URL from that screen.
+3. In Claude, open Plugins → Add → Add custom connector, paste the URL and click Connect.
+4. Sign in to your site when asked and approve the connection.
 
-Royal MCP automatically detects compatible plugins and adds specialized MCP tools. No configuration needed — if the plugin is active, the tools appear.
+Works with Claude on the web, Claude Desktop and Claude Code. Setup takes a few minutes.
 
-**WooCommerce Integration (26 tools):**
-When WooCommerce is active, AI agents can manage your store end-to-end:
+https://youtu.be/pf-mdRnXezM
 
-* Browse and search products by category, status, or type
-* Create and update simple and variable products with prices, SKUs, stock levels
-* Manage variable products — list, get, create, update, delete, and batch-update product variations
-* Manage global attributes (`pa_*` taxonomies) — list registered attributes, list attribute terms, register new attributes, assign attributes to a product as variation axes
-* Manage coupons — list, search by code, get, create, update, delete (trash or permanent), and bulk-purge trash; supports all standard WC coupon fields (discount type, expiry, usage limits, product/category restrictions, email allowlists)
-* View orders, order details, and update order status
-* List customers with order count and total spent
-* Get store statistics — revenue, order count, average order value by period
+**Edit Elementor with Claude**
 
-**GuardPress Integration (7 tools):**
-When GuardPress is active, AI agents can monitor your site security:
+https://youtu.be/HsEIoDz9WmY
 
-* Get current security score and grade with factor breakdown
-* View security statistics — failed logins, blocked IPs, alerts
-* Run vulnerability scans and review results
-* List blocked IP addresses and failed login attempts
-* Browse the security audit log filtered by severity
+**Step-by-step guide:** [Connect Claude to WordPress](https://royalplugins.com/support/royal-mcp/connecting-to-claude/)
 
-**SiteVault Integration (6 tools):**
-When SiteVault is active, AI agents can manage your backups:
+= Connect ChatGPT to WordPress =
 
-* List available backups filtered by status or type
-* Trigger new backups (full, database, files, plugins, themes)
-* Check backup progress in real time
-* View backup statistics — total size, last backup, counts
-* List and review backup schedules
+1. Install Royal MCP and turn it on under Royal MCP → Connections → Connection settings.
+2. Copy the MCP Server URL from that screen.
+3. In ChatGPT, add Royal MCP as a custom app (Developer Mode) and paste the URL.
+4. Sign in to your site when asked and approve the connection.
 
-**ForgeCache Integration (3 tools):**
-When ForgeCache is active, AI agents can manage your page cache:
+ChatGPT can then read your posts, write drafts, update product prices, moderate comments and check SEO across your site, in an ordinary conversation.
 
-* Clear the entire cache, or purge a specific URL
-* View cache statistics — hit rate, file count, total size
+https://youtu.be/iTZU8h3Tx-s
 
-**Royal Ledger Integration (4 tools):**
-When Royal Ledger is active, AI agents can review your software costs and license data:
+**Step-by-step guide:** [Connect ChatGPT to WordPress](https://royalplugins.com/support/royal-mcp/connecting-to-chatgpt/)
 
-* List recurring software costs and renewal dates
-* Get cost summaries grouped by month, vendor, or category
-* List stored license keys (key VALUES are never exposed — only masked previews; decryption requires logging into wp-admin)
+= Plugins with dedicated MCP tools =
 
-**Royal Links Integration (3 tools):**
-When Royal Links is active, AI agents can manage your branded short links:
+51 plugins have their own tools. Each one is listed below with what your AI can do in it.
 
-* List existing links with click counts and target URLs
-* Create new branded short links
-* Get click statistics for any link
+**Not seeing yours?** The core tools still cover most work: posts on any custom post type, custom fields (ACF included, even without its own tools), menus, options and comments. The shared SEO tools also work with Rank Math, AIOSEO, SEOPress and SEObolt. Ask for a new integration on the [support forum](https://wordpress.org/support/plugin/royal-mcp/).
 
-**Elementor Integration (6 tools):**
-When Elementor (free or Pro) is active, AI agents can clone and customize existing Elementor pages without trying to generate page-builder JSON from scratch:
+= Use it from any AI app =
 
-* Clone an existing Elementor page with a new title and fresh element IDs (so the duplicate opens in the editor without ID collisions)
-* Bulk-replace text across heading, text-editor, button, image-box, icon-box, icon-list, testimonial, tabs, accordion, toggle, star-rating, call-to-action, and flip-box widgets
-* Swap image URLs across image, image-box, background_image, and gallery widget settings
-* Get a compact outline of any page (section/container hierarchy, widget types, text snippets) so Claude can reason over a full page in a few KB instead of the raw JSON
-* List saved templates from the Elementor template library and import templates from JSON
-* Atomic widgets (Elementor 4.0+ Editor V4 elements) pass through opaque — we never decode atomic schemas because Elementor itself may shift them. Widget-level creation from scratch is intentionally out of scope; the design commitment is to work from an existing-known-good source.
+<!-- compliance: technical-context -->
+Connect once, then work on your site from whichever AI app you prefer, and switch apps without redoing the connection:
 
-= Royal MCP and the WordPress Core Abilities API =
+* **Chat apps** - Claude (web, desktop and Claude Code) and ChatGPT, signing in with OAuth.
+* **Code editors and terminals** - Cursor, VS Code, Codex, Gemini CLI and other MCP-capable editors, with OAuth, an API key or a local WP-CLI connection.
+* **Local models** - LM Studio and other local MCP clients, so prompts and site data can stay on your own machine.
+* **Scripts and agent frameworks** - any MCP-compatible framework, or plain HTTP with `Authorization: Bearer <key>`.
 
-WordPress 6.9 shipped the Abilities API in November 2025 — a primitive that lets plugins register typed capabilities AI agents can call. Core ships three default abilities (site info, user info, environment info) and the `wordpress/mcp-adapter` package bridges abilities to the MCP protocol.
+= Built to work alongside other MCP tools =
 
-Royal MCP is a complete, production-ready MCP server that predates the official adapter. It runs the full Streamable HTTP transport, enforces API key authentication on every request, ships OAuth 2.0 for Claude Desktop's native connector flow, rate-limits per-IP, redacts sensitive data, and logs every interaction. Out of the box it includes 67 tools for WordPress core operations plus 49 integration tools that auto-load when WooCommerce, GuardPress, SiteVault, ForgeCache, Royal Ledger, or Royal Links is active.
+Royal MCP runs next to the MCP tools other plugins ship, and it checks for conflicts so you do not have to.
 
-= Supported AI Platforms =
+* **Elementor MCP** - when Elementor's own MCP is on, Royal MCP tells your AI to use Elementor's builder for new layouts and Royal MCP's Elementor tools for edits to the pages you already have.
+* **WooCommerce and the WordPress MCP Adapter** - their abilities keep working, and Royal MCP adds coupons, variations, attributes, customers and store stats.
+* **Conflict check** - the Dashboard warns you when another MCP plugin is active (AI Engine, Easy MCP AI, miniOrange Secure MCP Server and others), because an AI app may connect to it instead.
+* **Sign-in check** - Connection Doctor follows the sign-in path an AI app takes, names any plugin that answers in place of Royal MCP and tells you how to fix it.
+* **Coexistence report** - ask your AI for the coexistence report to see what else on the site speaks MCP and which plugin answers the addresses AI apps and crawlers read, such as llms.txt and robots.txt.
 
-* **Claude (Anthropic)** — Full MCP support via Claude Desktop, Claude Code, and VS Code
-* **OpenAI / ChatGPT** — GPT-5.5, GPT-5, GPT-5 Mini, o3
-* **Google Gemini** — Gemini 3.5 Flash, 3.1 Flash-Lite
-* **Groq** — Llama 3.3, Llama 3.1, GPT-OSS
-* **Azure OpenAI** — Azure-hosted OpenAI deployments
-* **AWS Bedrock** — Claude, Llama, Titan models
-* **Ollama / LM Studio** — Local self-hosted models (no external data transmission)
-* **Custom MCP Servers** — Connect to any MCP-compatible endpoint
+Royal MCP answers on its own endpoint and never switches off another plugin's tools.
 
-= Compatible Clients & Frameworks =
+= See what AI agents do to your site =
 
-Royal MCP works with any MCP-compliant client, IDE, or AI agent framework — no per-tool configuration required:
+The free [Royal AI Firewall](https://wordpress.org/plugins/royal-ai-firewall/) companion shows every AI agent hitting your site at the HTTP layer (training crawlers, retrieval bots, AI search engines), not just the ones connected through Royal MCP. Install both for a unified view across MCP tool calls and HTTP-layer bot hits.
 
-* **Desktop AI apps** — Claude Desktop (native MCP connector via OAuth 2.0), ChatGPT Desktop, Gemini Advanced.
-* **AI code IDEs** — Claude Code, VS Code (with MCP extension), Cursor, Windsurf, Continue, Cline, Zed, JetBrains AI Assistant.
-* **API testing tools** — Postman, Bruno, Insomnia (use the API key in the `X-Royal-MCP-API-Key` header).
-* **Custom field plugins** — Advanced Custom Fields (ACF), MetaBox, JetEngine, Pods, CPT UI, Custom Field Suite. The `wp_get_post_meta` / `wp_update_post_meta` tools read and write any custom field, so AI agents can populate ACF fields just like a human editor.
-* **Page builders** — Elementor has dedicated tools for clone-and-customize workflows (clone a page, find/replace text, swap images, get an outline, import templates) — see the Tools list. Widget-level creation from scratch is intentionally out of scope. Divi, Beaver Builder, Bricks, Gutenberg, Spectra, and Stackable store standard post content that is readable and writable by AI; page-builder-specific JSON storage is opaque unless covered by a dedicated tool.
-* **Multilingual** — WPML, Polylang, TranslatePress, qTranslate. Translated posts appear as separate posts and can be read or written via the standard post tools.
-* **AI agent frameworks** — LangChain, AutoGen, CrewAI, LlamaIndex, Haystack — any MCP-compatible framework can call Royal MCP's tools.
-* **AI app platforms** — Anthropic Console, OpenAI Playground, Google AI Studio, Vertex AI, Azure AI Studio, Amazon Bedrock Console.
+= 147 Core Tools + 274 Integration Tools =
+
+**WordPress Core (147 tools):**
+
+* Posts - create, read, update, delete, search, count, clone as a draft, sort by publish or last-modified date and find posts edited since a given date (any registered public post type, featured images supported)
+* Pages - full CRUD with parent page support
+* Blocks - read a post's block tree; insert, replace, move and delete blocks; replace text and change attributes; check markup before writing. Works with core and plugin blocks, and every write has a revision and an undo token
+* Patterns and Site Editor - list, read, create and update synced patterns; read global styles and block templates
+* Post Types - discover all registered public post types on the site
+* Post Revisions - list revision history and roll a post back to any prior version
+* Media - browse; upload any file type the site allows from a URL, base64 or a file handed over by ChatGPT; convert, resize and compress images; reuse files already in the library instead of uploading twice; edit alt text, caption, title and description; set a featured image; delete
+* Comments - create, read, delete; full moderation suite (list pending, approve, mark spam, trash)
+* Users - display names and roles (emails and usernames are not exposed)
+* Categories, Tags & Custom Taxonomies - full CRUD, read a single term, assign, count, discover registered taxonomies
+* Term Meta - read/update/delete (most useful for term-level SEO fields on categories and tags)
+* Menus - create menus, list, read a single menu item, and full CRUD + reorder on menu items
+* Publish and Promote - publish a draft and insert into a menu in one call
+* Preview Links - generate a shareable draft-preview URL without a WP login
+* Post Meta - read/update/delete custom fields (works with ACF, MetaBox, JetEngine, Pods, CPT UI)
+* SEO Meta - read/write Yoast, Rank Math, AIOSEO, or SEObolt title/description/focus keyword/robots/OG (auto-detects active plugin)
+* SEO Audit - fetch a post's rendered HTML and report title, meta description, canonical, viewport, OG, Twitter Card
+* Widgets - list, list sidebars, read a single widget, update content (writes gated by theme-appearance admin toggle)
+* Find and Replace - literal replace with dry-run preview, expected-count safety, read-after-write verification
+* Undo and Recent Changes - reverse a tracked change within 72 hours via mcp_undo_last_operation; list recent changes and see each one's value before, the value written and the value now, in the tools and in WP Admin
+* Site Info + Site Status - name, WP/PHP versions, active theme + plugins, cron activity — for AI-driven pre-write validation
+* Error Log + Cron Schedule - read recent PHP errors, a record of PHP fatal errors kept by Royal MCP (credentials hidden), and scheduled WP cron events
+* Connection Health - MCP session diagnostic (route, auth method, session ID, plugin version)
+* Plugins & Themes - list installed with active status; install from WordPress.org, activate, deactivate, update, delete, switch theme and set auto-updates, with a check that the site still loads afterwards (refused in Read-only and Drafts only)
+* Launch and Maintenance - publish and launch a page, check a site before launch, an SEO pass before launch, a monthly maintenance report, move theme assets to a new theme
+* Page Checks - validate a page's schema markup; purge one URL from the cache and check what is served; audit SEO fields across many posts
+* Skills - give the AI the site owner's chosen playbook for Elementor, Divi, WooCommerce or SiteVault work, one part at a time
+* Theme Appearance - get theme, read one or all theme mods, write theme mods (gated), read/write Custom CSS; read and change colours and fonts in Astra, GeneratePress, Kadence and Blocksy, with undo
+* Search + Permalink Structure - full-text content search; read/write permalinks (gated)
+* Options - read allowlisted core options, read plugin settings (sensitive keys redacted), write to allowlisted options when enabled
+
+= Third-Party Plugin Integrations (auto-detected) =
+
+When one of these plugins is active, its tools register automatically. Every tool is listed on the [Royal MCP page](https://royalplugins.com/royal-mcp/#integrations).
+
+* **WooCommerce** - products, variations, attributes, coupons, orders, customers and store stats
+* **Elementor** - page outlines, text and image swaps, widgets, cloning and templates, with undo
+* **Divi** - outlines, layout checks, find and replace, cloning, image swaps and library layouts, with undo
+* **Spectra** - read the global styles
+* **Advanced Custom Fields** - field groups and fields, reads and writes that respect each field type, with undo
+* **JetEngine** - post types, meta fields, content types and relations; change field values with undo
+* **Yoast SEO** and **Rank Math** - SEO fields, schema, internal links, redirects, SEO scores and the 404 log
+* **WPForms**, **Contact Form 7**, **Ninja Forms** and **Fluent Forms** - forms and entries, personal details hidden by default
+* **MailPoet** - lists, subscribers, drafts, stats and scheduled sends confirmed with the exact recipient count
+* **Mailchimp for WP** - audiences, forms and which audiences a form adds people to, with undo
+* **WP Mail SMTP** and **FluentSMTP** - mailer status, last error and a test email
+* **Wordfence** and **Solid Security** - security status, scan results, blocked IPs, block an IP
+* **Really Simple Security** - SSL, hardening and vulnerability status
+* **Akismet** - spam status, check pending comments, spam stats
+* **Jetpack** - site stats and modules
+* **UpdraftPlus** - list, check and start backups, read the schedule
+* **Duplicator** - migration packages and installer links
+* **All-in-One WP Migration**, **WPvivid**, **BackWPup** and **Jetpack VaultPress Backup** - when the last backup ran and whether it finished
+* **W3 Total Cache**, **LiteSpeed Cache** and **WP-Optimize** - cache status and purges
+* **Smush**, **EWWW Image Optimizer**, **Imagify** and **ShortPixel** - image optimisation status
+* **MonsterInsights** - traffic overview, top pages, sources and search queries
+* **Redirection** - list, create, update and export redirects
+* **Relevanssi** - search, index status, reindexing, synonyms and stopwords
+* **TablePress** - read, create, edit, copy and export tables
+* **Code Snippets** and **WPCode** - read snippets with credentials hidden; switch off a Code Snippets snippet that breaks the site
+* **Complianz** - consent status, cookies, banner texts and legal documents, with undo
+* **BuddyPress** - members, groups and the activity feed
+
+= Royal Plugins Integrations (auto-detected) =
+
+* **GuardPress**
+* **SiteVault**
+* **Royal AI Firewall**
+* **ForgeCache**
+* **Royal Affiliate Pro**
+* **FormForge**
+* **Royal Links**
+* **Royal Ledger**
+* **SEObolt**
 
 = MCP Spec Compliance =
 
-Royal MCP implements the [MCP 2025-11-25 Streamable HTTP transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#streamable-http):
+Royal MCP implements the [MCP Streamable HTTP transport](https://modelcontextprotocol.io/specification/) across every published spec revision — [2024-11-05](https://modelcontextprotocol.io/specification/2024-11-05/), [2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/), [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/), and [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/) — negotiated on the initialize handshake so every client gets the wire behavior it expects:
 
 * Single `/mcp` endpoint for all JSON-RPC communication
 * POST for client messages, GET for server-sent events, DELETE for session termination
-* Cryptographically secure session IDs with transient-based storage
+* Stateless per-request transport — sessions still supported for backwards compatibility but not required
+* Cryptographically secure session IDs with transient-based storage when clients do use them
 * Origin header validation to prevent DNS rebinding attacks
 * Proper CORS handling for browser-based MCP clients
+* W3C WebMCP browser-agent standard supported on the server side
+* Machine-readable Agent Readiness signals published at the standard well-known paths
+* RFC 8288 Link headers on every MCP response pointing agent runtimes at the discovery documents
 
 == External Services ==
 
-This plugin connects to third-party AI services to enable AI platforms to interact with your WordPress content. **No data is transmitted until you explicitly configure and enable a platform connection.**
+Royal MCP sends no telemetry and makes no license check or update ping. The MCP protocol is inbound: your AI client authenticates and calls your site, and any data the AI sees is sent under whatever terms you've agreed to with that AI provider.
 
-**What data is sent:** Your WordPress content (posts, pages, media metadata) as requested by the connected AI platform through authenticated MCP tool calls.
+Your site contacts another server only when a tool call asks for it:
 
-**When data is sent:** Only when you have configured a platform with API credentials AND enabled that platform connection AND the AI platform makes an authenticated request.
-
-**Supported services and their policies:**
-
-* **Anthropic Claude** — Used for Claude AI integration
-  [Terms of Service](https://www.anthropic.com/legal/consumer-terms) | [Privacy Policy](https://www.anthropic.com/legal/privacy)
-
-* **OpenAI** — Used for ChatGPT/GPT-4 integration
-  [Terms of Use](https://openai.com/policies/terms-of-use) | [Privacy Policy](https://openai.com/policies/privacy-policy)
-
-* **Google Gemini** — Used for Gemini AI integration
-  [Terms of Service](https://ai.google.dev/terms) | [Privacy Policy](https://policies.google.com/privacy)
-
-* **Groq** — Used for Groq LPU inference
-  [Terms of Service](https://groq.com/terms-of-use/) | [Privacy Policy](https://groq.com/privacy-policy/)
-
-* **Microsoft Azure OpenAI** — Used for Azure-hosted OpenAI models
-  [Terms of Service](https://azure.microsoft.com/en-us/support/legal/) | [Privacy Policy](https://privacy.microsoft.com/en-us/privacystatement)
-
-* **AWS Bedrock** — Used for AWS-hosted AI models
-  [Terms of Service](https://aws.amazon.com/service-terms/) | [Privacy Policy](https://aws.amazon.com/privacy/)
-
-* **Ollama / LM Studio** — Local self-hosted models (no external data transmission)
-
-* **Custom MCP Servers** — User-configured servers (data sent to user-specified endpoints only)
+* **IndexNow** - when a launch or SEO tool is called with the IndexNow option switched on, the site sends the page address, the site's host name and the site's IndexNow key to api.indexnow.org, which passes it to the search engines that take part. Nothing is sent unless that option is used. [IndexNow terms](https://www.indexnow.org/terms)
+* **Files your AI hands over** - `wp_upload_media_from_url` downloads the file at the address it is given, and `wp_upload_media` downloads a file the AI app attached from the short-lived link the app supplies.
+* **AI app sign-in** - when an AI app signs in with a client metadata address, the site reads that app's published metadata document from the address the app gives.
+* **WordPress.org** - plugin and theme installs and updates go through WordPress itself, which downloads them from WordPress.org.
 
 == Installation ==
 
-1. Upload the `royal-mcp` folder to `/wp-content/plugins/`
+1. In WordPress, go to Plugins → Add New, search for Royal MCP and click Install Now (or upload the `royal-mcp` folder to `/wp-content/plugins/`)
 2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Go to Royal MCP → Settings to configure
-4. Copy your API key — you will need this to authenticate MCP connections
-5. Add your AI platform(s) and enter their API keys
-6. In your AI client (Claude Desktop, VS Code, etc.), configure the MCP server URL and API key
+3. Go to Royal MCP → Connections → Connection settings and turn on Enable Royal MCP Integration
+4. Copy the MCP Server URL from the same page
+5. Add that URL in your AI client. Claude and ChatGPT sign in with OAuth, so there is no key to copy; Claude Code and Codex have copy-ready commands on the settings page; clients without OAuth use the WordPress API Key shown there
+6. New to MCP? Follow the step-by-step connection walkthrough (with videos) at [royalplugins.com/support/royal-mcp/connecting-to-claude/](https://royalplugins.com/support/royal-mcp/connecting-to-claude/)
 
-Full setup guides for each platform are available at [royalplugins.com/support/royal-mcp/](https://royalplugins.com/support/royal-mcp/).
+Full setup guides for each AI client are available at [royalplugins.com/support/royal-mcp/](https://royalplugins.com/support/royal-mcp/).
+
+Other ways to connect: on a site with WP-CLI, `wp royal-mcp setup` checks the connection and prints ready-to-paste settings for Claude Desktop, Claude Code and Cursor, and `wp royal-mcp serve --user=<login>` runs Royal MCP as a local STDIO server for clients on the same machine.
 
 == Frequently Asked Questions ==
 
@@ -209,60 +236,88 @@ Model Context Protocol (MCP) is an open standard created by Anthropic that lets 
 
 = How is Royal MCP different from other WordPress MCP plugins? =
 
-Security. Most MCP plugins — and 41% of all public MCP servers — have no authentication at all. Royal MCP requires an API key for every session, rate-limits requests to prevent abuse, logs every interaction for audit purposes, and filters sensitive data (emails, PHP version, admin credentials) from responses. We built this plugin with the same security standards we apply to GuardPress, our WordPress security plugin used on thousands of sites.
+Security. Many MCP servers have no authentication at all. Royal MCP requires sign-in (OAuth, an API key or an Application Password) for every session, rate-limits requests to prevent abuse, logs every interaction for audit purposes, and filters sensitive data (emails, PHP version, admin credentials) from responses. We built this plugin with the same security standards we apply to GuardPress, our WordPress security plugin used on thousands of sites.
 
 = Does Royal MCP duplicate what WordPress core now does? =
 
-No. WordPress 6.9 added the Abilities API — a primitive for registering AI-callable functions — and the `wordpress/mcp-adapter` package bridges abilities to the MCP protocol. Royal MCP is a full MCP server with the security layer, connector flows, and plugin integrations that the bare primitive does not include: enforced API key auth, OAuth 2.0 for Claude Desktop, per-IP rate limiting, audit logging, sensitive-data redaction, 67 ready-to-use WordPress core tools, and 49 integration tools that auto-load for WooCommerce, GuardPress, SiteVault, ForgeCache, Royal Ledger, and Royal Links.
+No. WordPress 6.9 added the Abilities API (a primitive for registering AI-callable functions), and the `wordpress/mcp-adapter` package bridges abilities to the MCP protocol. Royal MCP is a full MCP server with the security layer, connector flows, and plugin integrations the bare primitive does not include: enforced API key auth, OAuth 2.1 for Claude Desktop, per-IP rate limiting, audit logging, sensitive-data redaction, 147 ready-to-use WordPress core tools, and 274 integration tools for WooCommerce, GuardPress, Royal AI Firewall, SiteVault, ForgeCache, Royal Ledger, Royal Links, Elementor, Divi, ACF, Yoast SEO, UpdraftPlus, WPForms, Ninja Forms, Fluent Forms, Redirection, Solid Security, Wordfence, Contact Form 7, MailPoet, Mailchimp for WP, FluentSMTP, JetEngine, Relevanssi, MonsterInsights, W3 Total Cache, LiteSpeed Cache, Duplicator, BuddyPress, TablePress, Code Snippets, WPCode, and Complianz.
 
 = Does Royal MCP work with WooCommerce? =
 
-Yes. When WooCommerce is active, Royal MCP automatically adds 26 MCP tools spanning product management (simple and variable, including variation CRUD and global attribute management), full coupon management (list/get/create/update/delete + bulk trash purge), order management (view, update status), customer data, and store statistics. No additional configuration is needed — the tools appear automatically in the MCP tools list.
+Yes. When WooCommerce is active, Royal MCP automatically adds 29 MCP tools spanning product management (simple and variable, including variation CRUD and global attribute management), full coupon management (list/get/create/update/delete + bulk trash purge), order management (view, create, update, add notes, update status), customer data, and store statistics. No additional configuration is needed — the tools appear automatically in the MCP tools list.
 
 = Can AI assistants configure my plugins for me? =
 
 Yes, with safety controls. Royal MCP exposes two tools for plugin configuration:
 
-* `wp_get_plugin_settings` lets AI read any plugin's stored settings by slug. Sensitive values (API keys, secrets, tokens, passwords, license keys, OAuth credentials) are automatically replaced with `[REDACTED]` before they leave your server, so AI assistants can understand a plugin's configuration without ever seeing stored credentials.
+* `wp_get_plugin_settings` lets AI read any plugin's stored settings by slug. Sensitive values (API keys, secrets, tokens, passwords, license keys, OAuth credentials) are automatically replaced with `[REDACTED]` before they leave your server, including values stored as JSON or encoded text, so AI assistants can understand a plugin's configuration without ever seeing stored credentials.
 
 * `wp_update_option` lets AI write to WordPress options, but only after passing three security gates:
     1. The site admin must enable the "Allow AI to write WordPress options" toggle on the Royal MCP settings page (off by default)
-    2. The option name must be in a runtime allowlist. The default allowlist is intentionally tiny — `blogname`, `blogdescription`, `posts_per_page`, `date_format`, `time_format`. Plugin authors opt their own settings in via the `royal_mcp_writable_options` filter.
+    2. The option name must be in a runtime allowlist. The default allowlist is intentionally tiny — `blogname`, `blogdescription`, `posts_per_page`, `date_format`, `time_format`, `show_on_front`, `page_on_front`. Plugin authors opt their own settings in via the `royal_mcp_writable_options` filter.
     3. A hard denylist permanently blocks writes to sensitive option names (siteurl, home, license keys, secrets, salts, etc.) regardless of the allowlist or the toggle.
 
 Plugin authors can opt in their settings with one line: `add_filter('royal_mcp_writable_options', fn($opts) => array_merge($opts, ['my_plugin_settings']));`
 
 = How do I connect Claude Desktop to WordPress? =
 
-Install Royal MCP, go to Royal MCP → Settings, and copy your API key and MCP server URL. In Claude Desktop, add a new MCP server configuration with the URL and include the `X-Royal-MCP-API-Key` header with your API key. Full step-by-step guide at [royalplugins.com/support/royal-mcp/](https://royalplugins.com/support/royal-mcp/). If the connection fails, see the next FAQ.
+Install Royal MCP, go to Royal MCP → Connections → Connection settings, and copy your API key and MCP server URL. In Claude Desktop, add a new MCP server configuration with the URL and send your API key as `Authorization: Bearer <key>` (the settings page shows the exact config). Full step-by-step guide at [royalplugins.com/support/royal-mcp/](https://royalplugins.com/support/royal-mcp/). If the connection fails, see the next FAQ.
 
 = The connector won't connect — where do I start? =
 
-About 90% of "can't connect" / "OAuth failed" / "tools missing" issues resolve in a basic 4-step pass before any host-specific fix is needed. In order: (1) update Royal MCP to the latest version (every recent release fixes meaningful OAuth edge cases), (2) run a conflict test — deactivate all other plugins, switch to a default theme like Twenty Twenty-Five, and purge every cache layer (any cache plugin, your host's server-level cache, Cloudflare/CDN, and browser cache), (3) wipe stale OAuth state — use the Reset OAuth State button in Royal MCP → Settings if you're on 1.4.17 or newer, or run the four `DELETE` SQL queries documented in our support article, (4) check Royal MCP → Activity Logs for the most recent `oauth:` row, which records exactly which validation rule fired. Full walk-through with copy-pasteable commands at [royalplugins.com/support/royal-mcp/troubleshooting-start-here.html](https://royalplugins.com/support/royal-mcp/troubleshooting-start-here.html). Only proceed to host-specific fixes (Cloudflare AI Bots toggle, SiteGround `/.well-known/` static files, edge-cache exclusions) after the four basics are ruled out — most "advanced infrastructure" tickets we receive actually resolve in those four steps.
+About 90% of "can't connect" / "OAuth failed" / "tools missing" issues resolve in a basic 4-step pass before any host-specific fix is needed. In order: (1) update Royal MCP to the latest version (each release improves sign-in reliability), (2) run a conflict test — deactivate all other plugins, switch to a default theme like Twenty Twenty-Five, and purge every cache layer (any cache plugin, your host's server-level cache, Cloudflare/CDN, and browser cache), (3) wipe stale OAuth state — use the Reset OAuth State button in Royal MCP → Connections → Connection settings, or run the four `DELETE` SQL queries documented in our support article, (4) check Royal MCP → Activity → Activity Log for the most recent `oauth:` row, which records exactly which validation rule fired. Full walk-through with copy-pasteable commands at [royalplugins.com/support/royal-mcp/troubleshooting-start-here.html](https://royalplugins.com/support/royal-mcp/troubleshooting-start-here.html). Only proceed to host-specific fixes (Cloudflare AI Bots toggle, SiteGround `/.well-known/` static files, edge-cache exclusions) after the four basics are ruled out — most "advanced infrastructure" tickets we receive actually resolve in those four steps.
 
 = I restored my WordPress database from backup and Claude can't reconnect. How do I fix this? =
 
-When you restore from backup, the OAuth client credentials Claude was holding no longer match anything on the WordPress side, so Claude's connector ends up with a stale token that no Royal MCP installation will accept. The fix in Royal MCP 1.4.17+ is one click: go to **Royal MCP → Settings** and click the **Reset OAuth State** button. This wipes all stale OAuth clients, issued access/refresh tokens, and pending authorization codes. Then in Claude, delete the existing connector entirely, wait 30 seconds, and re-add it from scratch — the full OAuth flow runs fresh against the cleaned-up state and the connection works. On 1.4.16 or older the same effect can be achieved by running four `DELETE` SQL queries documented at [royalplugins.com/support/royal-mcp/troubleshooting-start-here.html](https://royalplugins.com/support/royal-mcp/troubleshooting-start-here.html). The plugin's settings, API key, and Activity Log are not affected by Reset OAuth State — only the OAuth handshake state.
+When you restore from backup, the OAuth client credentials Claude was holding no longer match anything on the WordPress side, so Claude's connector ends up with a stale token that no Royal MCP installation will accept. The fix is one click: go to **Royal MCP → Connections → Connection settings** and click the **Reset OAuth State** button. This wipes all stale OAuth clients, issued access/refresh tokens, and pending authorization codes. Then in Claude, delete the existing connector entirely, wait 30 seconds, and re-add it from scratch — the full OAuth flow runs fresh against the cleaned-up state and the connection works. The plugin's settings, API key, and Activity Log are not affected by Reset OAuth State — only the OAuth handshake state.
 
-= I'm auditing my install and can't find the OAuth endpoints under `/wp-json/royal-mcp/v1/`. Where are they? =
+= Claude says "Couldn't register with sign-in service" or "Session not found" — what's wrong? =
 
-By design, Royal MCP's OAuth endpoints (`/register`, `/token`, `/authorize`) are registered as **top-level WordPress rewrite rules at the site root**, not as REST API routes under `/wp-json/royal-mcp/v1/`. This is required by the OAuth 2.0 specification (RFC 6749) and the MCP discovery specs (RFC 8414 and RFC 9728), which mandate predictable site-root paths so OAuth-discovery-aware clients can find them without per-plugin configuration. If you're auditing rewrite rules instead of REST routes, you can see ours via `wp rewrite list | grep royal_mcp_oauth` from WP-CLI. The `/wp-json/royal-mcp/v1/` namespace contains the JSON-RPC tool endpoint at `/mcp` plus supporting REST routes (`/posts`, `/pages`, `/site`, etc.) — but not the OAuth handshake endpoints themselves. Both routing layers are normal and both need to be reachable for the connector to work end-to-end.
+Both messages (plus "no tools available" in Claude.ai after connecting) usually mean one of Royal MCP's OAuth or sessions database tables is physically missing. Royal MCP checks for missing tables and recreates them by itself (it checks at most every 12 hours, and right away when an AI app registers), with no deactivate/reactivate required; to make it check at once, use the workaround below. Then delete the existing Royal MCP connector in Claude, wait 30 seconds, then re-add it fresh. If you can't update yet and need to recover immediately, the manual workaround is `wp option delete royal_mcp_db_version` followed by loading any wp-admin page. Full symptom diagnostic (phpMyAdmin / WP-CLI), the auto-heal explanation, and the manual recovery walkthrough are at [royalplugins.com/support/royal-mcp/oauth-tables-missing.html](https://royalplugins.com/support/royal-mcp/oauth-tables-missing.html).
+
+= Where are Royal MCP's OAuth endpoints? =
+
+AI clients sign in at Royal MCP's own address: the token, registration and revocation endpoints are REST routes under `/wp-json/royal-mcp/v1/oauth/`, and the sign-in page is `/authorize/royal-mcp`. The discovery documents (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` and `/.well-known/openid-configuration`) are served at the site root and under the Royal MCP path, as the OAuth and MCP discovery specifications (RFC 8414 and RFC 9728) expect. The site-root endpoints (`/authorize`, `/token`, `/register`, `/revoke`) still answer, so clients connected earlier keep working; you can list them with `wp rewrite list | grep royal_mcp_oauth`. The `/wp-json/royal-mcp/v1/` namespace holds only the MCP endpoint (`/mcp`), discovery, OAuth and diagnostic routes; site content is reached through MCP tools, not separate REST routes.
 
 = Is my content safe? =
 
-Royal MCP is designed with defense in depth. API key authentication is required for all MCP sessions. Rate limiting prevents abuse (60 requests per minute per IP). Activity logging records every tool call. Sensitive data is filtered — user emails, usernames, admin email, PHP version, and stored credentials inside plugin settings (api keys, secrets, tokens, passwords) are never exposed through MCP. Comment creation respects your WordPress moderation settings. Post meta values are sanitized before storage. Option writes are disabled by default and gated by three independent checks (admin toggle, allowlist, hard denylist) when enabled. The plugin itself starts disabled by default — nothing is accessible until you explicitly enable it.
+Royal MCP is designed with defense in depth. Sign-in (OAuth, an API key or an Application Password) is required for all MCP sessions, and Application Password sign-ins can be blocked or deleted under Royal MCP → Connections → Connected Clients. Rate limiting prevents abuse (60 requests per minute per IP without credentials, 300 with; 300 per minute per user through the Abilities API and other MCP servers). Activity logging records every tool call. Sensitive data is filtered — user emails, usernames, admin email, PHP version, and credentials stored by any plugin (API keys, licence keys, tokens, passwords, webhook addresses) are hidden in every tool response, including values stored as JSON or encoded text. Comment creation respects your WordPress moderation settings. Post meta values are sanitized before storage. Option writes are disabled by default and gated by three independent checks (admin toggle, allowlist, hard denylist) when enabled. The plugin itself starts disabled by default — nothing is accessible until you explicitly enable it.
+
+= Can I undo what the AI does? =
+
+Yes. Claude and ChatGPT ask you to approve or deny each destructive tool call by default, until you change that setting in the connector. Royal MCP also captures a reverse-state snapshot before every destructive write and hands back a 72-hour undo token. One mcp_undo_last_operation call reverses the change, whether Claude deleted a post, replaced text on an Elementor page, updated a WooCommerce product, or reordered menu items. New posts and pages start as drafts, so nothing the AI writes appears on your live site until you approve publishing. Every tool call also lands in an activity log you can review from wp-admin.
+
+= Is there a preview/dry-run before writes? =
+
+Yes. High-blast writes like site options, your permalink structure, redirects and search settings accept a dry-run flag, so the AI can preview the exact change (current value, proposed value, affected URLs) before committing. Pair that with the 72-hour undo token on tracked writes and you get preview, approve, commit, undo: a full safety loop for agents working on a live site.
+
+= How does Royal MCP handle authorization? =
+
+Royal MCP speaks full OAuth 2.1 with PKCE and Dynamic Client Registration (RFC 7591) for Claude Desktop, Claude Code, ChatGPT web, and every modern MCP client. Sessions expire, refresh automatically, and can be revoked globally with one button in wp-admin. Clients that don't speak OAuth get timing-safe API-key or Application Password auth, rate limits (300 requests per minute for signed-in clients, 60 per IP without credentials), and the same activity log for every tool call. Every credential (API key, OAuth token, session, audit-log entry) stays inside your own WordPress database with no hosted middleman, no license check, and no telemetry; local models work too, through any MCP-capable client such as LM Studio, if you want fully-local AI inference.
+
+= Can AI agent scanners find my site (Agent Readiness)? =
+
+Royal MCP publishes machine-readable MCP Server Card, Skills Index, and OAuth Protected Resource metadata at the standard well-known locations. Cloudflare's Agent Readiness scanner, Vercel's is-agentic, and Chrome Lighthouse's Agentic Browsing audit all recognize your site as agent-ready with zero configuration.
 
 = Can I use local AI models instead of cloud services? =
 
-Yes. Royal MCP supports Ollama and LM Studio for fully local AI inference. When using local models, no data leaves your server — the AI model runs on your own hardware and communicates with WordPress through the MCP protocol on localhost.
+Yes. A local model can use Royal MCP through any client on your machine that speaks MCP, such as LM Studio, or an Ollama model running inside an MCP-capable app. The model runs on your own hardware and the client calls your site's MCP Server URL, so nothing goes through a cloud AI provider.
 
 = What happens if I uninstall Royal MCP? =
 
-Royal MCP performs a clean uninstall. All plugin options, database tables (activity logs), transients, and user meta are removed. No orphaned data is left behind.
+Deleting Royal MCP removes its scheduled events, temporary data and undo snapshots. Your settings, activity log and connected clients stay, so you can reinstall without losing them, unless you turn on "Delete all data when the plugin is deleted" in Settings first.
 
 = Does Royal MCP work with Claude Code, VS Code, Cursor, Windsurf, or other AI IDEs? =
 
-Yes. Any MCP-compliant client can connect to Royal MCP. Configure your IDE or client with the MCP server URL (`https://yoursite.com/wp-json/royal-mcp/v1/mcp`) and the API key (sent in the `X-Royal-MCP-API-Key` header). Claude Desktop additionally supports the native "Add Connector" OAuth 2.0 flow, which Royal MCP handles via Dynamic Client Registration (RFC 7591) — no manual API key management required on that path. The same OAuth flow works in any client that follows the MCP 2025-11-25 spec.
+Yes. Any MCP-compliant client can connect to Royal MCP. Configure your IDE or client with the MCP server URL (`https://yoursite.com/wp-json/royal-mcp/v1/mcp`) and the API key, sent as `Authorization: Bearer <key>`. Claude Desktop additionally supports the native "Add Connector" OAuth 2.1 flow, which Royal MCP handles via Dynamic Client Registration (RFC 7591) — no manual API key management required on that path. The same OAuth flow works in any client that follows the MCP 2025-11-25 spec.
+
+= Can I connect a local site without OAuth (STDIO)? =
+
+Yes. With WP-CLI, `wp royal-mcp serve --user=<login>` runs Royal MCP as a local STDIO MCP server: the AI client starts the command itself, nothing listens on the network, and the client acts as the WordPress user you name. Every safety setting still applies, and calls are recorded in the Activity Log as a local WP-CLI connection. `wp royal-mcp setup` prints the exact client settings for your site.
+
+= Does Royal MCP come with ready-made tasks? =
+
+Yes. Royal MCP serves four task prompts that many clients show as slash commands: weekly site check, launch checklist, security review and content audit. Each tells the AI which tools to call and what to report, and asks it to only read.
 
 = Does Royal MCP work with custom fields, ACF, MetaBox, JetEngine, Pods, or CPT UI? =
 
@@ -270,7 +325,7 @@ Yes. Royal MCP exposes WordPress's standard `wp_get_post_meta`, `wp_update_post_
 
 = Will Royal MCP slow down my WordPress site? =
 
-No. The MCP endpoint is a REST route that runs only when an authenticated AI client makes a request — it does not run on visitor-facing pages, frontend templates, or admin screens (except its own settings page). The activity log uses a single indexed database table and writes asynchronously after the response is sent. Rate limiting (60 requests/minute per IP) prevents accidental overload.
+No. The MCP endpoint is a REST route that runs only when an authenticated AI client makes a request — it does not run on visitor-facing pages, frontend templates, or admin screens (except its own settings page). The activity log uses a single indexed database table and writes asynchronously after the response is sent. Rate limiting (300 requests per minute for signed-in clients, 60 per IP without credentials) prevents accidental overload.
 
 = Does Royal MCP work on WordPress multisite networks? =
 
@@ -278,262 +333,757 @@ Yes, on a per-site basis. Each site in a multisite network has its own API key, 
 
 = Can I limit which posts, pages, or post types AI can access? =
 
-Yes. The `wp_get_posts` and `wp_create_post` tools accept a `post_type` parameter and validate it against registered public post types, so private or internal post types are not exposed. Plugin authors can disable specific tools entirely with the `royal_mcp_disabled_tools` filter, or scope the option-write allowlist with `royal_mcp_writable_options`. WordPress's standard capability checks also apply to every tool call.
+Yes. The `wp_get_posts` and `wp_create_post` tools accept a `post_type` parameter and validate it against registered public post types, so private or internal post types are not exposed. Developers can remove specific tools entirely with the `royal_mcp_tools` filter, or scope the option-write allowlist with `royal_mcp_writable_options`, and Settings > Advanced lets you switch off any tool that changes the site for browser-agent connections. WordPress's standard capability checks also apply to every tool call.
 
 = Does Royal MCP work with WPML, Polylang, or TranslatePress for multilingual content? =
 
+<!-- compliance: technical-context -->
 Yes. Translated posts appear as separate WordPress posts (each with its own ID and language meta) and are readable or writable via the standard `wp_get_posts`, `wp_create_post`, and `wp_update_post` tools. AI agents can list posts in a specific language by filtering on the language meta key, or translate a post and write the corresponding translation by ID.
 
 = How do I monitor what AI is doing on my site? =
 
-Every authenticated MCP request is logged to the Royal MCP activity log with timestamp, client IP, tool name, parameters (sensitive values redacted), and response status. The log is filterable by time range, client, tool, or status code, and exportable to CSV. The log page refreshes via AJAX so you can watch active sessions in real time.
+Every authenticated MCP request is logged to the Royal MCP activity log with timestamp, tool name, the user and AI client that made it, parameters (sensitive values redacted), and response status. Open any row for the full request and response, and for tracked changes see the value before, the value written and the value now, with undo.
 
 == Screenshots ==
 
-1. Main settings page with API key and platform overview
-2. AI platform configuration with connection testing
-3. Activity log showing authenticated MCP requests
-4. Claude Desktop MCP connector setup
-5. WooCommerce product management via Claude
-6. OAuth consent screen for Claude Desktop connector
+1. Dashboard: your MCP address with connect steps, connection status, Connection Doctor and agent readiness
+2. Site context: tell every AI client what your site is for and what to leave alone
+3. Safety: Read-only and Drafts only modes, who can connect AI clients and extra write permissions
+4. Skills: playbooks for Elementor, WooCommerce, SiteVault and Divi that AI clients read before that work
+5. Connection settings: MCP server URL, client approval and API key
+6. Recent Changes: each AI edit grouped by connection, with undo
+7. Activity Log: every tool call, with an export before clearing and a 24-hour restore
+8. Help: where every screen and setting lives
+9. Claude Desktop MCP connector setup
+10. Claude: Plugins, then Add, then Add custom connector
+11. Claude: paste the MCP server URL and keep the detected sign-in settings
+12. Dry-run preview of a WordPress option write before it is saved
+13. Adding a custom Royal MCP connector in Claude Desktop
+14. Claude authorization screen
+15. Royal MCP tool list in Claude after connection
+16. Adding Royal MCP in ChatGPT's connector settings
+17. ChatGPT asking to connect to your WordPress site, with what it will be allowed to do
+18. Royal MCP tool list in ChatGPT after connection
 
 == Changelog ==
 
+= 2.0.2 =
+* New: Claude Code can load Royal MCP's skills straight from your site.
+* New: WPBakery AI's MCP server shows on the coexistence report, and its abilities give their own reason when a call is refused.
+* Enhancement: Change history shows the title and the connection recorded when each change was made.
+* Enhancement: Connection Doctor checks the OpenID sign-in address before reporting a blocked step and no longer suggests deleting files your host serves.
+* Enhancement: Browser-based AI apps can send and read the MCP session headers.
+* Enhancement: One undo now removes a post made with wp_publish_and_launch together with its downloaded image and new terms.
+* Enhancement: Text written by visitors or other plugins is marked as untrusted in more replies.
+* Enhancement: Tested with WordPress 7.2.
+* Fix: wp_search and wp_get_option now say which required argument is missing.
+* Security: Stricter safeguards across sign-in, API keys, redirects and plugin abilities.
+
+= 2.0.1 =
+* New: JetEngine tools read post types, meta fields, content types and relations, and change field values with undo.
+* New: FluentSMTP tools show mailer status and send a test email.
+* New: Mailchimp for WP tools list audiences and forms, and change which audiences a form uses, with undo.
+* New: Connect an AI app to a local site through WP-CLI, with a setup command that prints ready-to-paste client settings.
+* New: Ready-made task prompts for a weekly site check, a launch checklist, a security review and a content audit.
+* New: Affiliate payout, mail send and bulk store tools each have an on/off switch under Safety, off by default on new sites.
+* New: Export the Activity Log before clearing it, and undo a Clear for 24 hours.
+* New: A short tool list option for AI apps that work best with fewer tools.
+* New: Connection Doctor checks that your host passes sign-in security details through to the site.
+* New: The Help page shows where every screen and setting lives.
+* Enhancement: Large discounts, big price cuts and marking unpaid orders as paid now need an explicit confirmation.
+* Enhancement: Messages that point to a setting now give its full menu path.
+* Enhancement: List results now include a total and whether more results follow.
+* Enhancement: The Activity Log now keeps up to 100,000 entries.
+* Enhancement: Help guides point to Claude's new Plugins page for connectors and skills.
+* Fix: Divi text replace now reaches text inside Divi 5 nested modules.
+* Fix: Media added from a link keeps its full source address.
+* Fix: IndexNow submissions now work on sites with language folders.
+* Fix: The Connection Doctor link for a switched-off connection now opens the right screen.
+* Fix: Undoing a launch keeps an uploaded image that is used elsewhere on the site.
+* Fix: IndexNow submissions from AI publishing tools now need an administrator.
+* Security: Tighter rate limits on sign-in endpoints.
+* Security: Stricter safeguards across sign-in, undo, preview links and integration tools.
+
+= 2.0.0 =
+* New: A dashboard, a Context page, built-in skills, 100 more tools including plugin and theme management, and safer setting changes.
+
+= 1.5.17 =
+* Security: Sign-in, undo and integration safeguards are stricter, and the Activity Log now keeps entries for 90 days and can be cleared.
+
+= 1.5.16 =
+* Security: Protected meta keys are enforced more strictly; admins can now allow specific keys under Settings, and page tools accept a template.
+
+= 1.5.15 =
+* New: MailPoet tools manage lists, subscribers and newsletter drafts, send tests, read stats, and schedule a send confirmed with the exact recipient count.
+* New: Relevanssi tools search with its ranking, show index status and search totals, reindex a post, and change synonyms and stopwords with undo.
+* New: Ninja Forms and Fluent Forms tools list and read forms and their entries.
+* New: wp_get_posts and wp_get_pages return each item's last-modified date and accept orderby, order and modified_after.
+* New: wp_get_term, wp_get_menu_item, wp_get_theme_mod and wp_get_widget read a single item.
+* New: wp_get_php_errors lists recent PHP fatal errors with credentials hidden, recorded while "Record PHP fatal errors" is on in Settings.
+* New: Connected Clients lists Application Password sign-ins, with Block, Allow again and Delete.
+* New: any tool that changes the site can be switched off for browser-agent connections in Settings.
+* New: raif_set_bot_policies sets Royal AI Firewall policies for many bots at once, with a preview and one undo.
+* New: wc_update_order_status accepts send_emails: false to change an order's status without sending WooCommerce emails.
+* Enhancement: undo leaves later edits alone for WooCommerce, comments, widgets, theme mods, custom CSS, permalinks, redirects and custom fields unless forced.
+* Enhancement: redirection_create_redirect and redirection_update_redirect accept dry_run and return an undo token.
+* Enhancement: Elementor undo clears the page cache and does not run while the page is open in the Elementor editor.
+* Enhancement: ACF field writes and Elementor edits update the post's last-modified date.
+* Enhancement: the Activity Log shows which user and AI client made each call.
+* Enhancement: the sign-in page explains why an AI app's details could not be loaded.
+* Enhancement: the settings self-check shows when more than one copy of the MCP Adapter is installed.
+* Enhancement: elementor_apply_template_to_page applies only published or private templates unless include_unpublished is set.
+* Enhancement: wp_get_pages without a sort or parent lists every page, child pages included, in one list by title A to Z.
+* Fix: acf_update_field reports success when a group or repeater field saves.
+* Fix: redirection_update_redirect applies every change, including switching a redirect off, and redirection_list_groups lists every group.
+* Fix: updraftplus_get_backup_status shows a backup that is still starting as in progress.
+* Fix: undo of a newly added custom field removes it, and undo of a menu item title change keeps the item's position.
+* Fix: Yoast SEO undo removes fields the change added and restores noindex settings exactly.
+* Fix: large numbers in tool replies keep their exact value.
+* Fix: cf7_list_submissions returns an error for a form ID that does not exist.
+* Security: Contact Form 7, Ninja Forms and Fluent Forms entries hide names, emails, phone numbers, addresses and other personal details by default.
+* Security: Redirection tools refuse redirects that would send your admin or sign-in pages elsewhere.
+* Security: wp_upload_media_from_url follows at most 3 redirects and only over https after the first request.
+* Security: changing or clearing the fixed OAuth client ID signs out the AI apps that used the old one.
+
+= 1.5.14 =
+* New: Royal MCP recognises other MCP plugins on the site, including ones with their own sign-in, and keeps answering at its own addresses beside them.
+* New: the API key can be turned off on the Settings screen.
+* Enhancement: AI clients that were connected earlier also sign in at Royal MCP's own address.
+* Enhancement: wp_get_plugins and wp_get_themes show which updates are available.
+* Enhancement: wp_delete_page and wp_delete_post_meta can be undone, and every new API key is recorded in the Activity Log.
+* Enhancement: undo leaves later edits alone on Elementor pages, Divi image and template changes and deleted post meta.
+* Enhancement: replace text, replace image and the page outline work with Elementor 4 widgets.
+* Fix: saving the settings screen never changes the API key, and the Enabled switch changes only when you tick or untick it.
+* Fix: Elementor page data and other JSON saved with wp_update_post_meta is stored exactly as sent.
+* Fix: wp_replace_text_in_blocks changes text and attribute values only, never tag or attribute names.
+* Fix: gp_get_blocked_ips lists every GuardPress block, including permanent and range blocks.
+* Security: changing or resetting a password signs that user out of every connected AI app.
+* Security: the OAuth Client Secret is stored only as a hash, and a fixed OAuth client signs in only to the addresses listed in OAuth Redirect URIs.
+* Security: an AI app you reject stays rejected, and the public server card no longer lists the plugins your site runs.
+* Security: the X-Royal-MCP-API-Key header no longer signs in; send the key as Authorization: Bearer instead.
+
+= 1.5.13 =
+* New: site owners can keep chosen plugin options out of plugin settings replies.
+* Enhancement: UpdraftPlus backups are identified by backup_id instead of the backup nonce.
+* Enhancement: wp_update_widget accepts classic widget settings in the form wp_get_widgets returns them.
+* Fix: saving settings never changes the API key, and every new key is recorded in the activity log.
+* Fix: a tool that a site removes from the tool list can no longer be called by name.
+* Security: keys, tokens and passwords that other plugins store are hidden in every tool response.
+* Security: the post editing tools no longer change code snippets or pending Customizer changes.
+* Security: an AI client that registers again keeps the access level it had.
+
+= 1.5.12 =
+* New: AI clients sign in at Royal MCP's own address, so Claude and ChatGPT connect even when another plugin answers the site's usual sign-in addresses.
+* New: a sign-in self-check names any plugin that answers part of Royal MCP's sign-in and shows how to fix it, including Rank Math's built-in MCP sign-in.
+* New: wp_security_triage, a read-only checklist of must-use plugins, unlisted plugin folders, recent plugin changes and users with extra capabilities.
+* New: wp_clone_post_as_draft copies a post or page into a new draft, so changes to published content can be prepared in drafts-only mode.
+* New: wp_get_mcp_coexistence lists the other MCP servers on the site and which plugin answers each shared sign-in address.
+* New: wp_revoke_preview_links ends every preview link for a post.
+* Enhancement: undo for wp_create_post and wp_create_page moves the new post to the trash.
+* Enhancement: Royal MCP tools carry their own categories, annotations and output schemas on the WordPress Abilities API and the MCP Adapter.
+* Enhancement: calls through the WordPress Abilities API and other MCP servers are rate limited per user, like calls to Royal MCP's own endpoint.
+* Enhancement: wp_get_pages and wp_search can list drafts and other statuses the signed-in user may read, and wp_add_post_terms accepts term names and slugs.
+* Enhancement: wp_create_menu_item links any post type or taxonomy that the Menus screen offers.
+* Enhancement: TablePress CSV exports write cells that start with =, +, -, @ as plain text.
+* Enhancement: WPForms form details include the number of input boxes a visitor sees.
+* Enhancement: Royal MCP keeps its MCP Adapter server off while classes from two different copies of the adapter are loaded.
+* Enhancement: while Royal MCP is switched off, its abilities are not offered to other MCP servers at all.
+* Fix: undo of wp_reorder_menu_items keeps nested menu items under their parents.
+* Fix: WP-CLI changes to drafts-only mode and access levels are recorded in the activity log.
+* Fix: expired undo snapshots, sessions and tokens are cleaned up daily on every site.
+* Fix: WooCommerce and Complianz tools answer that the plugin is not active, instead of a permission error, when it is missing.
+* Fix: WooCommerce product prices and stock values are checked before saving, and order status changes no longer accept refunded.
+* Fix: read abilities with only optional arguments run over a plain GET on the WordPress Abilities API.
+* Fix: wp_count_terms, elementor_list_local_templates and the Royal AI Firewall reads return their data on the Abilities API and the MCP Adapter.
+* Security: WooCommerce, Elementor template, comment moderation, custom CSS and preview link tools check the signed-in user's rights on each item.
+* Security: wp_get_post and wp_get_page return the stored source only to users who can edit the post.
+* Security: Elementor edits that would remove markup the signed-in user may not save are refused.
+* Security: on multisite networks, Royal AI Firewall, LiteSpeed and W3 Total Cache tools need a network administrator.
+
+= 1.5.11 =
+* New: Complianz integration with seven tools for the consent setup, cookies, banner texts and legal documents, with undo for text edits.
+* New: plugin developers can add their own tools to Royal MCP with two filters, described in the developer guide on royalplugins.com.
+* Enhancement: wp_get_plugins lists must-use plugins and drop-ins, with a type and last-modified date for every plugin.
+* Enhancement: wp_get_users and wp_get_user return each user's registration date and any capabilities granted beyond their roles.
+* Enhancement: WooCommerce coupon lists page with totals, and order lists filter by date.
+* Enhancement: site owners can add fields such as customer emails to order, customer and user replies with three filters.
+* Enhancement: tools added by other plugins follow read-only mode, drafts-only mode and each connection's access level.
+* Enhancement: every list tool keeps its page size between one and its maximum.
+* Enhancement: Royal MCP tools are listed on Royal MCP's own MCP Adapter server instead of the adapter's default server.
+* Enhancement: the Redirection tools refuse to redirect the home page, sign-in, wp-admin or the REST API unless the call asks for it explicitly.
+* Enhancement: the royal_mcp_access_token_ttl filter receives the user and client each token is issued to.
+* Fix: MonsterInsights report tools return the overview, top pages, traffic sources and search queries on every connection.
+* Fix: switching Royal MCP off also stops calls through the WordPress Abilities API and the MCP Adapter, and those calls are logged.
+* Action required: if a connection sends the API key in the X-Royal-MCP-API-Key header, switch it to Authorization: Bearer; the old header is deprecated.
+
+= 1.5.10 =
+* New: TablePress integration with six tools to list, read, create, copy and export tables and change cells, with undo.
+* New: Code Snippets integration with five tools to list, read, deactivate and rename snippets.
+* New: WPCode integration with three read-only tools for snippets, their code and their last error.
+* New: settings for who can connect AI clients and who can use tools from other MCP servers; both default to Administrators only, so sites where editors connect should choose Editors and above.
+* Enhancement: WooCommerce product, customer and variation lists page with totals, and products filter by IDs, SKU and stock status.
+* Enhancement: credential settings with one-word names and credential ACF fields are hidden from AI clients.
+* Enhancement: the Allowlisted plugin options setting shows which listed names are blocked.
+* Enhancement: every tool checks the signed-in user's rights on each post, comment, term and template it reads or changes.
+* Fix: Divi 4 pages whose Code modules contain line breaks can be cloned, rewritten and validated.
+* Security: search returns only content the signed-in user may read; thanks to Vincent Cassiau (CyberVanguard).
+* Security: cloning an Elementor page checks the right to read the source and to publish the copy; thanks to Usama Arshad.
+
+= 1.5.9 =
+* New: Drafts only setting lets AI clients create and edit drafts while refusing publishing, live pages and site settings.
+* New: each connected AI client and the API key can be given its own access level: Full, Read-only or Drafts only.
+* New: Recent Changes screen and two tools show what AI clients changed in the last 72 hours, with the values before, after and now.
+* New: block editor tools read a page's blocks and insert, replace, move or delete single blocks, and read synced patterns, global styles and templates.
+* New: a media tool finds files already in the library by address or content, and uploads can reuse them instead of adding a copy.
+* New: the settings page has ready-to-copy commands that connect Claude Code or Codex.
+* New: a setting to delete all plugin data when the plugin is deleted, off by default so settings, the activity log and connected clients are kept.
+* Enhancement: publish-and-promote creates a draft unless asked to publish.
+* Enhancement: media details include file size, dimensions and a content fingerprint.
+* Enhancement: media downloads that fail say why, such as a missing file, an expired link or the size limit.
+* Enhancement: SEO fields for Yoast, Rank Math and SEObolt are written through the SEO tool and read back after saving.
+* Enhancement: the Elementor notices only appear when Elementor's own MCP server is switched on.
+* Enhancement: deleting the plugin clears expired sessions, tokens and undo history on every site of a network.
+* Fix: write and undo tools keep backslashes in content, meta and term values exactly.
+* Housekeeping: the Outbound AI Provider settings section is removed.
+
+= 1.5.8 =
+* New: ChatGPT can hand a file from the conversation straight to the media upload tool.
+* New: the media upload tools can convert, resize and compress an image as it uploads, for example to a JPEG under 400 KB.
+* Enhancement: the media upload tools accept PDFs and any other file type your site allows in its media library.
+* Enhancement: an image whose file name has an unfamiliar extension, such as .jfif, is saved under its real image type.
+* Enhancement: option tool messages say where an administrator can allowlist an option.
+* Enhancement: the Claude platform settings offer the Claude 5.5 models, with Sonnet 5.5 as the default.
+* Fix: deleting a post or page without force moves any post type to the trash, and refuses when the trash is not available.
+* Fix: post term reads and writes refuse a taxonomy that is not registered for the post type.
+* Fix: password-protected content is returned only to users who can edit the post.
+* Fix: publish-and-promote reads the publish date in the site timezone.
+* Fix: the page-check rate limit counts calls, not redirect hops.
+
+= 1.5.7 =
+* New: a tool to read the terms assigned to a post, and post and page reads now include their assigned terms.
+* New: admin notice when another plugin is answering OAuth sign-in for the site.
+* New: Wordfence integration with eight tools for security status, blocked IPs, failed logins, blocked requests and scans.
+* New: LiteSpeed Cache integration with four tools for cache status, settings and purging.
+* New: every tool tells AI clients whether it only reads or can change the site.
+* New: AI clients can read site info, the active theme, the tool catalog and connection health as resources.
+* New: AI clients can revoke their own access when they disconnect.
+* New: Connected Clients screen lists the AI clients signed in through OAuth and lets you revoke them one at a time or all at once.
+* New: Read-only mode setting refuses every tool that changes the site while leaving all reads available.
+* New: Site Health tests check permalinks, the discovery document, the Authorization header and the sign-in addresses.
+* New: WP-CLI commands to check connection health, list connected clients and rotate the API key.
+* New: companion plugins can run their own tools through Royal MCP.
+* New: read several posts in one call with trimmed text, and see robots, redirect, hreflang and structured-data details when checking a page.
+* Enhancement: the Revoke all active sessions button moved from the OAuth settings to the Connected Clients screen.
+* Enhancement: tools for plugins that are not active are flagged in the tool list.
+* Enhancement: the plugin list reports network-active plugins and version requirements.
+* Fix: preview links now open draft pages and custom post types.
+* Fix: the Claude.ai connector starts OAuth sign-in reliably.
+* Fix: resetting OAuth or clearing a credential field no longer changes other settings.
+* Fix: options added under Allowlisted plugin options can be read and written by AI clients.
+* Fix: scheduled dates are read in the site timezone.
+* Fix: featured images set while creating or updating a post are saved in one step.
+* Fix: SEObolt noindex and SEO field updates now apply.
+* Fix: Royal MCP registers with the WordPress MCP Adapter when another plugin bundles it.
+* Fix: a page or post published at /register or /token is shown to visitors.
+
+= 1.5.6 =
+* Fix: OAuth connector compatibility across MCP clients.
+
+= 1.5.5 =
+* New: dry-run preview mode on high-blast option-write tools, a `wp_verify_rendered_page` tool for post-write confirmation, and a compact tool-discovery profile for context-limited AI clients.
+
+= 1.5.4 =
+* Fix: `tools/list`, `prompts/list`, and `resources/list` responses now conform to the modern-era MCP schema for connectors that require the newer wire shape.
+
+= 1.5.3 =
+* New: Local Protocol Insights admin page shows per-protocol-version request volume + top MCP clients + method-call frequency.
+* New: OAuth authorization responses include the `iss` parameter per RFC 9207.
+* New: Protected Resource Metadata is now also served at the RFC 9728 path-suffixed URL for the MCP endpoint.
+* Enhancement: Tool responses tag successful envelopes with `resultType` for downstream observability.
+* Enhancement: Server accepts and logs the `Mcp-Method` and `Mcp-Name` request headers for client-side tracing.
+* Enhancement: OAuth discovery advertises the wp-json fallback URLs directly in the server card and 401 responses.
+* Enhancement: Timestamp fields in ForgeCache, UpdraftPlus, and undo-envelope responses now use ISO 8601 UTC format on the wire.
+* Enhancement: WebMCP bridge status badge on the settings page is silent unless a bridge is actively detected.
+* Fix: `server/discover` response now conforms to the modern-era MCP schema for connectors that require the newer wire shape.
+* Fix: Empty plugin-setting values return as empty in tool responses so callers can distinguish unconfigured fields from set-but-redacted ones.
+* Housekeeping: Protocol-usage rollups are pruned by the daily maintenance cron.
+
+= 1.5.2 =
+* New: Optional "Require approval before new AI clients can connect" setting with a Pending Clients admin page for reviewing dynamically-registered OAuth clients.
+* New: OAuth discovery advertises `client_id_metadata_document` support for MCP clients that use CIMD instead of dynamic client registration.
+* New: OAuth discovery is also served under a `/wp-json/royal-mcp/v1/.well-known/` alternate path for managed hosts that reserve the root `.well-known/` prefix.
+* New: Admin notice detects when the web server strips Authorization headers, with copy-paste Apache and nginx fix guidance.
+* New: `server/discover` handler for MCP clients using the newer protocol era.
+* New: Twitter card fields on `wp_update_seo_meta` for Yoast SEO, Rank Math, SEOPress, and SEObolt.
+* New: `fc_get_rum_stats` MCP tool exposes ForgeCache real-user Core Web Vitals data.
+* Add: Setting to disable the WordPress Abilities API bridge.
+* Enhancement: Tool descriptions include the site host so multi-connector setups can disambiguate identically-named tools.
+* Enhancement: `wp_replace_in_post` supports targeted edits on the WordPress custom_css post.
+* Enhancement: `initialize` response advertises resources and prompts capabilities alongside tools.
+* Fix: `wp_update_widget` and other tools with nested object schemas now validate under stricter MCP clients.
+* Housekeeping: Stale OAuth clients are pruned by the daily maintenance cron.
+
+= 1.5.1 =
+* New: Browser-based AI agents can now use Royal MCP tools via any WebMCP-compatible bridge, using the visitor's existing WordPress login.
+* New: Browser Agents section on the settings page toggles the WebMCP path on or off.
+* New: Publishes a machine-readable server card and skills index so Agent Readiness scanners auto-detect the site.
+* Enhancement: Rate-limit responses now include the seconds until retry so MCP clients know exactly when to try again.
+* Enhancement: Authenticated requests get a higher rate-limit ceiling so legitimate bulk operations no longer trip the anti-abuse limit.
+* Fix: Rate limits behind Cloudflare now count per real visitor instead of coalescing everyone at the edge server IP.
+* Fix: The Perfmatters compatibility warning no longer appears when Disable REST API is only blocking logged-out visitors.
+* Fix: The site icon in the server identity response now returns as a string for all icon formats.
+
+= 1.5.0 =
+* New: Three Elementor discovery tools (widget schema, widget list, dynamic tags) plus an include-styles option on the page-outline tool.
+* New: The Troubleshooting Help tab surfaces the fix for the most-reported OAuth reconnect issue directly in WordPress admin.
+* Enhancement: Royal MCP now speaks the modern MCP wire, improving compatibility with newer Claude.ai, ChatGPT, and other AI client connectors.
+* Enhancement: Support for multiple MCP protocol versions on the initialize handshake so newer AI clients get the latest wire behavior.
+* Enhancement: OAuth discovery now works for AI clients that probe the alternate path-scoped discovery URL.
+* Enhancement: Every MCP request now appears in the Royal MCP Activity Log for improved diagnostic visibility.
+* Enhancement: A compatibility notice appears when the Perfmatters plugin is set to disable the REST API, which would otherwise block MCP connections.
+* Enhancement: Every tool advertises complete input and response metadata for improved compatibility with strict MCP clients like ChatGPT.
+* Enhancement: The internal ChatGPT connection guide walks the sign-in modal, WordPress authorize page, and post-connection state as distinct steps.
+* Fix: Unknown MCP methods return the correct method-not-found response so probing AI clients do not get stuck in reconnect loops.
+* Fix: The /register OAuth endpoint returns 405 Method Not Allowed with a proper Allow header for GET requests.
+* Fix: When a database table upgrade fails on incompatible host configurations, the plugin now skips retries for 24 hours to prevent error-log flooding.
+
+= 1.4.45 =
+* Fix: Plugin constant definitions no longer emit PHP notices when Royal MCP is loaded alongside a wrapper plugin that pre-defines the same constants.
+* New: Solid Security integration adds four tools — read the security status summary, list currently locked-out IPs, read the security event log, and add an IP to the ban list.
+* New: Contact Form 7 integration adds three tools — list forms, read a single form's parsed field schema, and list submissions when the Flamingo add-on is active.
+* New: MonsterInsights integration adds four tools — read the analytics overview, top pages, traffic sources, and top Google Search Console queries.
+* New: W3 Total Cache integration adds three tools — read cache configuration across every module, purge cache (all, by URL, or by post), and read usage statistics.
+* New: Duplicator integration adds three tools — list migration packages, read per-package status, and get the installer URL for a completed package.
+* New: BuddyPress integration adds four tools — list community members, read a single member profile, list groups, and read the activity feed.
+* New: MCP server identity now advertises the WordPress Site Icon so connector cards show per-site branding.
+* Enhancement: WooCommerce coupon and product read responses now include ISO 8601 date variants and additional catalog and subscription fields.
+* Enhancement: Help page CSS and admin links now work correctly when the plugin is vendored inside a wrapper plugin.
+* Fix: WooCommerce order tools now register correctly with ChatGPT.
+
+= 1.4.44.1 =
+* Fix: WooCommerce order tools now register correctly with ChatGPT.
+
+= 1.4.44 =
+* New: Yoast SEO integration adds five tools — read the full Yoast meta surface, capture the JSON-LD schema graph, list indexed internal links, list Premium redirects, and update Yoast title/description/focus keyword with a 72-hour undo token.
+* New: UpdraftPlus integration adds four tools — list local backup history, read per-backup status, trigger a new backup, and read the current backup schedule.
+* New: WPForms integration adds four tools — list forms, read a single form's field schema, and (Premium) list submissions plus read a single submission.
+* Fix: Envelope helper's full-JSON-mirror path no longer throws on non-array input during defensive test paths.
+* Fix: Post meta, SEO meta, Yoast meta, and featured image edits made through Royal MCP tools now trigger the standard WordPress post-save event so page-cache plugins and SEO indexable rebuilders pick up the change automatically.
+* Fix: Divi tools now return a clean not-active error on sites where Divi is not installed.
+* Fix: divi_validate_layout accepts raw_content on sites without Divi installed so cross-site validation workflows work without the plugin being present.
+* Fix: Meta writes now bump the post modification timestamp so sitemap regenerators, feed cache invalidators, and staleness detectors keyed on post_modified fire correctly.
+* Fix: wp_get_post, wp_get_page, wp_get_posts, and wp_get_pages return featured_media (attachment ID) and featured_media_url in the response envelope.
+* Fix: wp_set_featured_image persists the alt_text argument on both the media_id and image_url input paths.
+* Fix: mcp_undo_last_operation documentation names yoast_update_meta in the supported-tools list.
+* Fix: Tier-gated tools return a uniform {state: "unavailable", reason, tier, message} envelope so AI callers cannot misread a tier gate as an empty query result.
+* Fix: yoast_get_meta returns Open Graph, Twitter, canonical, and breadcrumb fields as both the stored template and the resolved value Yoast renders (featured image fallback, permalink fallback, post title fallback).
+* Fix: yoast_get_meta surfaces analysis_pending so callers can distinguish a post that has never been scored from a post with a real low content_score or linkdex.
+* Fix: yoast_get_schema removes empty author references from the JSON-LD graph so posts with unresolvable authors no longer produce invalid Article markup.
+* Fix: yoast_get_internal_links returns link_index_status (indexed, index_pending, no_links) plus a content_anchor_count cross-check so callers can distinguish a post with no links from a post the link index has not processed yet.
+* Fix: updraftplus_trigger_backup dispatches asynchronously via WP-Cron and honors the entities argument (a caller requesting entities:["plugins"] gets a plugins-only backup).
+* Fix: fc_purge_url purges the homepage, category and tag archives, paginated pages, and other URLs that do not resolve to a single post or page.
+* Fix: WPForms form schema returns choices as an indexed list with label/value/key, required as a boolean, timestamps as ISO 8601 strings alongside epoch integers, and form listing paginates deterministically on same-second creations.
+* New: In-plugin Help page with per-client setup guides (Claude Desktop, claude.ai Web, Claude Code CLI, ChatGPT, Cursor, VS Code, Continue), a three-rung quick-fix troubleshooting ladder, and a copy-ready diagnostic-info block for support requests.
+* New: Newsletter signup link in the Royal MCP admin header and Support tab.
+* Enhancement: Cross-sell notice bar above every Royal MCP admin page.
+* Enhancement: Every integration's tools now appear in the MCP tool list on connect (WooCommerce, Elementor, Divi, ACF, Yoast, UpdraftPlus, WPForms, SiteVault, ForgeCache, GuardPress, Royal AI Firewall, Royal Ledger, Royal Links, Redirection) so activating a supported plugin no longer requires reconnecting the AI client, and every tool schema now passes strict-validator MCP clients (VS Code, ChatGPT strict mode) after fixing meta-update, WooCommerce order, Elementor widget, ACF field, option, theme-mod, and widget-update surfaces.
+
+= 1.4.43 =
+* New: Divi 4 and Divi 5 page tools in Free — clone a page, swap images, and import a library template, all with 72-hour undo tokens.
+* New: Elementor library-to-page bridge (`elementor_apply_template_to_page`) plus tools to repair pages where the Elementor render is missing (single and bulk).
+* New: SiteVault backup tools now work with the free SiteVault plugin from WordPress.org in addition to SiteVault Pro.
+* Enhancement: Every destructive write emits a 72-hour undo token in the response text; responses now surface actionable URLs, IDs, and counts.
+* Enhancement: `elementor_replace_text` adds dry-run preview, expected-count guard, image alt/title walking, and optional media-library sync.
+* Fix: Tool schemas conform to strict JSON Schema so VS Code and ChatGPT Plugins accept the tools at load time.
+* Fix: `elementor_clone_page` populates page content so cloned pages stay visible to WordPress core search.
+* Fix: OAuth discovery adds a filter to override the metadata URL for hosts intercepting `.well-known/`.
+
+= 1.4.42 =
+* Enhancement: Write-verification helper now detects pre-write input mangling for tools that require strict input fidelity.
+* Enhancement: Tool argument sanitizers now preserve %XX escape sequences so URLs, patterns, and templated inputs survive round-trip.
+* Fix: wp_update_permalink_structure preserves permalink tokens like %category% and %author% when writing the structure.
+* Fix: Hardens redaction of sensitive data across plugin/option/meta read tools and debug log responses.
+
+= 1.4.41 =
+* New: Six Divi builder tools for safer AI-driven Divi editing (get page format, outline, validate layout, list local templates, library get, replace text).
+* New: wp_publish_and_promote publishes a draft and inserts it into a menu in one call.
+* New: wp_create_menu creates a WordPress navigation menu with optional theme-location assignment.
+* New: wp_create_preview_link generates a shareable draft-preview URL for one preview session.
+* Enhancement: wp_get_post_revisions returns per-revision content_length for quick change-size scanning.
+* Enhancement: Destructive write tools now warn when literal escape sequences appear in replacement text, so operators catch double-escaping before it lands.
+* Enhancement: OAuth discovery self-check now detects Sucuri / CloudProxy edge blocks and links to a Sucuri-specific fix guide.
+* Enhancement: A "Re-check now" button on host-blocked admin notices re-probes OAuth discovery in-place during troubleshooting.
+* Enhancement: OAuth discovery cache shortens automatically on WAF-fronted sites for faster feedback after configuration changes.
+
+= 1.4.40 =
+* New: Every write tool re-reads modified fields after the write and returns the actual saved values.
+* New: Undo tokens now cover wp_delete_post, wp_delete_term, and wp_delete_menu_item, restoring deleted objects within 72 hours via mcp_undo_last_operation.
+* New: wp_update_post preserves the WooCommerce product_type when generic post updates would otherwise reset it to Simple.
+* New: wc_get_order returns fee_lines, shipping_lines, and the raw payment method ID for full write-verification.
+* New: wp_get_seo_meta and wp_update_seo_meta now support AIOSEO and SEObolt alongside Yoast and Rank Math.
+* New: wp_get_widgets returns widget instance content and parsed block markup for before/after diffs.
+* New: OAuth endpoint paths (authorize/token/register) are filterable via royal_mcp_oauth_rewrite_paths.
+* New: Admin notice detects when a published page shadows an OAuth endpoint.
+* Enhancement: wp_get_posts + wp_count_posts accept non-public post types when the caller has edit capability.
+* Enhancement: Option writes require opt-in to the read allowlist first; admin_email + default_role + mailserver_* permanently denylisted.
+* Enhancement: JSON-RPC envelope hardening re-forces "2.0" against edge-layer transformations.
+* Enhancement: Royal MCP Pro promotion refreshed for post-launch with a green Upgrade to Pro link in the sidebar.
+* Fix: elementor_replace_text is now multi-byte and case-insensitive.
+* Fix: Uninstalling the free plugin no longer removes data used by Royal MCP Pro when Pro is installed on the same site.
+* Fix: seo_audit_meta_tags now counts characters instead of bytes so titles and descriptions containing non-ASCII content are measured correctly.
+
+= 1.4.39 =
+* New: Free plugin refuses activation when Royal MCP Pro is already active.
+* New: OAuth session-length setting lets site owners choose how long AI sessions stay connected before requiring re-authorization.
+* New: Revoke all active AI sessions from Settings → OAuth.
+* New: wp_replace_in_post and wp_replace_in_page tools for literal find/replace inside post content with dry-run, expected-count safety, and read-after-write verification.
+* New: Settings-page section to allowlist third-party plugin options for `wp_update_option` without writing filter code.
+* New: Widget tools — list widget instances (optionally filtered by sidebar), list sidebars, and update widget content; writes gated by the theme-appearance admin toggle.
+* New: wp_reorder_menu_items now returns an undo token that mcp_undo_last_operation can consume within 72 hours to restore the prior order.
+* New: mcp_undo_last_operation tool consumes an undo token and reverses the operation that generated it.
+* New: seo_audit_meta_tags fetches a post's actual rendered HTML and reports title, meta description, canonical, viewport, Open Graph and Twitter Card tags — catches conflicts that only appear in served output.
+* New: WooCommerce order write tools — wc_create_order, wc_update_order, wc_add_order_note — for B2B, wholesale, phone orders, and support-note trails.
+* Fix: `elementor_replace_text` now walks Blockquote widget fields (author name and quote content).
+* Enhancement: OAuth sessions now default to 24 hours.
+* Enhancement: Admin auto-detects BitNinja WebShield interference with OAuth discovery and shows targeted host-support instructions.
+* Enhancement: Additional /authorize, /token, and /register diagnostics in Activity Log.
+* Enhancement: Readme highlights Royal AI Firewall as the companion plugin for HTTP-layer AI bot visibility alongside Royal MCP.
+
+= 1.4.38 =
+* Feature: All tools register as WordPress abilities on WP 6.9+, accessible via the WP Abilities REST API and the WordPress MCP Adapter alongside the native MCP endpoint.
+* Feature: Redirection plugin integration adds four tools for listing, creating, updating redirects and listing groups.
+* Feature: Google Site Kit GA4 configuration accessible to AI agents with sensitive keys redacted.
+* Feature: `royal_mcp_connection_health` tool now returns active page-builder versions (Divi, Elementor, WordPress core) so agents can plan multi-step operations without a probe call.
+* Feature: New `.mcpb` bundle for one-click Claude Desktop install.
+* Feature: Founding Members waitlist notification for the upcoming Royal MCP Pro release.
+
+= 1.4.37 =
+* Feature: Six new Royal AI Firewall tools return dashboard stats, recent bot hits, per-bot policies, policy updates, daily rollups, and a block-all-AI-bots action.
+* Feature: New Royal Tools admin page lists every free Royal Plugins family member with one-click install links.
+* Feature: New `royal_mcp_connection_health` diagnostic tool returns route, auth method, session ID, and version details for any authenticated caller.
+* Feature: New `elementor_get_widget_settings` tool reads full settings for a single Elementor widget, container, section, or column by ID.
+* Feature: Coexistence detection surfaces a routing hint on Elementor tool descriptions when Elementor's own MCP module is also active.
+* Feature: Custom top header bar renders on every Royal MCP admin page with View Docs and Support buttons.
+* Enhancement: Lightweight admin footer shows Royal Plugins family links plus the current plugin version marker.
+* Enhancement: `wp_update_post` and `wp_update_page` now accept `menu_order`, `post_parent`, `password`, `comment_status`, `ping_status`, `excerpt`, and `post_author` fields and return actual stored values so silent-drop by WordPress is surfaced rather than hidden.
+* Enhancement: New `royal_mcp_tool_context` hook fires alongside the legacy `royal_mcp_tool_called` action with an enriched payload for downstream firewall integrations.
+* Fix: `wp_get_seo_meta` now correctly reports noindex state on Rank Math sites, and `wp_update_seo_meta` responses reflect actual stored values rather than requested values.
+
+= 1.4.36 =
+* Feature: New `wp_get_site_status` tool returns WordPress, PHP, MySQL, plugin, theme, and environment info in a single call.
+* Feature: New `wp_get_error_log_tail` tool returns the last lines of the debug log with optional keyword filtering.
+* Feature: New `wp_get_cron_schedule` tool lists every scheduled event with next-run time and overdue flag.
+* Fix: HTML preserved in post meta, term meta, term descriptions, comments, order notes, post and page excerpts, and coupon descriptions.
+* Feature: New `royal_mcp_meta_value_sanitizer` filter lets sites customize per-key sanitization.
+* Feature: Admin notice detects when Imunify360 is intercepting the OAuth discovery endpoints and links to a fix article.
+* Feature: Admin notice detects when the site uses Plain permalinks and links directly to Settings -> Permalinks.
+* Enhancement: Refined descriptions across several read tools.
+* Enhancement: List responses on `wp_get_terms` and `wc_get_orders` include a `total_count` field.
+
+= 1.4.35 =
+* Fix: OAuth-authenticated MCP sessions remain valid across access-token rotation.
+
+= 1.4.34 =
+* Feature: `wp_update_post_meta` accepts any JSON type (string, number, boolean, array, object).
+* Feature: New `wp_add_post_meta` tool adds a meta row without overwriting existing values under the same key.
+* Feature: New `wp_get_terms` tool lists terms in any registered taxonomy with pagination.
+* Security: Meta-write tools reject strings that look like PHP-serialized payloads at the schema boundary.
+
+= 1.4.33 =
+* Feature: `wp_create_post`, `wp_update_post`, `wp_create_page`, and `wp_update_page` accept a `date` parameter for scheduling and backdating.
+* Feature: Create-post and create-page status enum expanded to include `future`, `pending`, and `private`.
+* Feature: New `royal_mcp_tool_called` action hook fires after every MCP tool invocation with `(tool_name, status, error_message)`.
+* Feature: Activity Log page surfaces a pointer to the free Royal AI Firewall plugin for HTTP-layer AI bot visibility.
+
+= 1.4.32 =
+* Feature: `wp_search` accepts optional `snippet` and `per_page` parameters for excerpted results.
+* Feature: `wc_get_orders` accepts a `page` parameter and returns `{orders, page, per_page, total, total_pages}`.
+* Docs: General readme cleanup and updates.
+
+= 1.4.31 =
+* Hardening: `wp_delete_post` capability check runs before the post-existence lookup.
+* Hardening: `wp_get_post_meta` requires `edit_post` capability for protected (underscore-prefixed) meta keys.
+* Hardening: Empty-string text fields on update tools preserve the existing value instead of blanking it.
+* Enhancement: Every post-identifying tool accepts either `id` or `post_id`.
+* UX: New wp.org review-request banner on the settings page, dismissable per plugin version.
+
+= 1.4.30 =
+* Feature: New `elementor_add_widget` tool builds Elementor pages widget by widget, with curated shortcuts for the 11 most common widget types and raw passthrough for the long tail.
+* Hardening: `elementor_add_widget` rejects unknown widget-type slugs at the boundary.
+* Hardening: Capability check order tightened in six integration tool wrappers.
+
+= 1.4.29 =
+* Fix: Runtime DB migration reliably creates the sessions and OAuth tables on all installs.
+* Fix: `/register` self-heals when the OAuth tables are missing.
+* Fix: `uninstall.php` also removes the `royal_mcp_db_version` option for a fully clean slate on reinstall.
+
+= 1.4.28 =
+* Feature: MCP clients can send their API key via the standard `Authorization: Bearer` header in addition to the existing `X-Royal-MCP-API-Key` header.
+* Feature: `wp_get_seo_meta` and `wp_update_seo_meta` cover the post URL slug alongside the existing SEO fields.
+
+= 1.4.27 =
+* Reliability: MCP session state moved onto a dedicated `wp_royal_mcp_sessions` table.
+* Cleanup: Removed unused admin-AJAX handlers.
+* Compliance: Reworded a section of the plugin description.
+
+= 1.4.26 =
+* Security: Per-tool WordPress capability checks added across all content, user, term, comment, and integration tools, with status filters converted to positive allowlists.
+
+= 1.4.25 =
+* UX: MCP Server URL surfaced at the top of General Settings as the canonical inbound URL for every client.
+* Feature: New in-product MCP Client Setup Guides accordion covering Claude.ai, ChatGPT, Claude Desktop, and Cursor.
+* UX: Outbound AI Provider Configuration renamed and separated from inbound MCP setup.
+* UX: Legacy REST API Base URL and manual OAuth Client ID / Secret moved into an Advanced subsection.
+* Enhancement: Universal admin icon alignment, keyboard focus rings on settings-page buttons, and improved helper-text contrast.
+
+= 1.4.24 =
+* Feature: Advanced Custom Fields integration -- 4 tools (`acf_get_field`, `acf_get_fields`, `acf_update_field`, `acf_get_field_groups`).
+* Fix: `wc_create_product` respects the `type` argument and creates the matching WooCommerce product class (Simple, Variable, Grouped, External).
+* Docs: Description and Installation sections point to the first-time setup walkthrough.
+
 = 1.4.23 =
-* Fix: AI Platforms model dropdowns refreshed across all five LLM providers (Claude, OpenAI, Gemini, Groq, Bedrock) to remove deprecated and retired models, add current production lineups, and rotate defaults to vendor-recommended replacements. Verified against each vendor's official deprecation page on the day of release (Anthropic, OpenAI, Google AI, Groq, AWS Bedrock). Specifically: Claude removed `claude-sonnet-4-20250514` (Anthropic retires it on June 15, 2026); OpenAI replaced `gpt-4o-mini`/`gpt-4-turbo`/`gpt-4`/`gpt-3.5-turbo`/`o1-preview`/`o1-mini` with GPT-5.5, GPT-5, GPT-5 Mini, GPT-5 Nano, and o3, and the new default is `gpt-5`; Gemini removed the entire 1.5 family (already returns 404), the 2.0 Flash variants (shut down June 1, 2026), and the 2.5 family (all retire October 16, 2026), with the dropdown now offering `gemini-3.5-flash` (new default) and `gemini-3.1-flash-lite`; Groq removed `mixtral-8x7b-32768` and `gemma2-9b-it` and added `openai/gpt-oss-120b` and `openai/gpt-oss-20b`; AWS Bedrock refreshed from the year-old Claude 3 Sonnet / Claude 3 Haiku / Llama 3 / Titan Text lineup to Claude 4 family (Opus 4.7, Sonnet 4.6, Haiku 4.5), Amazon Nova 2 Lite + Nova Pro, and Llama 3.3 70B. Pre-1.4.23 customers picking any of these now-retired models would receive 404 from the vendor (Test Connection) or upstream API errors (any runtime call); 1.4.23 also resets the default model on Gemini, OpenAI, and Bedrock to current vendor-recommended replacements so fresh installs land on a working model without manual selection. No code paths beyond `Platform\Registry.php` are changed; existing installs that already have a working model stored in settings are unaffected.
+* Fix: AI Platforms model dropdowns refreshed across Claude, OpenAI, Gemini, Groq, and Bedrock.
 
 = 1.4.22 =
-* Fix: AI Platforms → Test Connection on the Claude platform now uses the model selected in the dropdown and the underlying test ping points at a model Anthropic still serves. Pre-1.4.22 the Test Connection button had two compounding defects in `Platform\Registry.php`: the `test_body.model` was hardcoded to `claude-3-5-haiku-20241022` regardless of the dropdown selection, AND that model has since been deprecated by Anthropic — so every click of Test Connection returned `Server responded with status 404: model: claude-3-5-haiku-20241022` no matter which model was chosen or whether the API key was valid. The dropdown is also refreshed to the current Claude lineup (Opus 4.7, Sonnet 4.6, Haiku 4.5) and the Gemini dropdown adds the 2.x family entries. Reported by two customers within four days; affects every Royal MCP install using the AI Platforms feature with a Claude key.
-* Fix: Manually-configured OAuth Client ID and Client Secret in Claude Connector Settings → Advanced settings can now be cleared through the UI. Pre-1.4.22 the sanitize callback treated an empty submission as "preserve previous value" (defense against accidental blanking), which left customers no way to switch from manual-credential mode back to Dynamic Client Registration once a static client had been generated. A new Clear button appears next to each field when populated; it AJAX-clears the stored value and the connector falls back to Dynamic Client Registration on the next handshake. The existing Reset OAuth State button (1.4.17) is also extended to wipe these manual credentials in addition to clients/tokens/auth codes, with a success message that confirms when it happened.
-* Fix: OAuth root rewrite rules (`/authorize`, `/token`, `/register`, `/.well-known/oauth-authorization-server`) now match both bare and trailing-slash variants. Pre-1.4.22 the rules used a bare `$` regex anchor that didn't match the trailing-slash form WordPress canonical_redirect adds on default permalink structures — the trailing-slash URL fell through to standard WP page lookup and could be hijacked by membership plugins or theme templates that serve their own page for any non-matching URL. Discovery clients then received HTML at 200 instead of JSON metadata and silently failed. Widening to `/?$` matches both forms; the bare-path variants continue to work.
-* New: Admin notice detects when your web server returns a 301 trailing-slash redirect on POST `/register` — a host-side config issue (Nginx `mod_dir`, Apache `mod_dir`, or `.htaccess` canonicalization) that breaks OAuth registration because clients don't follow 301 on POST. The notice surfaces the issue and links to a support article with Nginx and Apache fixes. Cached in a 12-hour transient and skipped on dev hosts and multisite subsites, matching the existing self-check pattern. Self-check probes are short-circuited inside the OAuth dispatcher so they don't generate Activity Log noise.
-* New: The existing `.well-known/` self-check (1.4.14, 1.4.19) now also detects when the discovery endpoint returns an HTML body at status 200 — a membership plugin (ARMember, MemberPress, Restrict Content Pro) or theme template is intercepting the request and serving its own login or access-denied page instead of letting Royal MCP's JSON response through. Surfaces a notice with the most common fixes (add OAuth paths to the plugin's unrestricted-URL list, re-save Permalinks, deactivate suspects).
+* Fix: AI Platforms Test Connection on Claude uses the model selected in the dropdown.
+* Fix: Manually-configured OAuth Client ID and Secret can be cleared through the UI.
+* Hardening: OAuth root rewrite rules match both bare and trailing-slash variants.
+* Feature: Admin notice detects host-side 301 redirects on POST `/register`.
+* Feature: `.well-known/` self-check detects when a plugin or theme intercepts the discovery endpoint with an HTML page.
 
 = 1.4.21 =
-* Fix: Gutenberg block content created or updated via `wp_create_page`, `wp_update_page`, `wp_create_post`, and `wp_update_post` is no longer mangled in the block's JSON comment. Two compounding bugs surfaced on WordPress 7.0's new per-block Custom CSS feature, where a block like `<!-- wp:table {"style":{"css":"a\nb\n& table { color: red; }"}} -->` round-tripped as `au005cnbu005cnu005cu0026 table { color: red; }`, breaking the block's render and triggering Gutenberg's "unexpected content" warning. (1) Pre-1.4.21 the tools ran `wp_kses_post()` on the caller's content before handing it to `wp_insert_post()`, which HTML-encoded the block delimiters. The fix removes that pre-filter and trusts WordPress's own `content_save_pre` filter inside `wp_insert_post()`, which applies `wp_filter_post_kses` based on the calling user's `unfiltered_html` capability — the same code path the block editor itself uses when admins save block content. (2) `wp_insert_post()` runs `wp_unslash()` on its arguments internally per the WordPress slashing convention, which was stripping the literal backslashes inside escape sequences (`\n`, `&`) that block JSON depends on. The fix `wp_slash()`es the content before passing, so the internal `wp_unslash` leaves the original input intact. Round-trip is now byte-for-byte preserved on both WordPress 6.x and 7.0. Reported by @danielkleinert in royalplugins/royal-mcp#15.
+* Fix: Gutenberg block content round-trips byte-for-byte through the post-write tools.
 
 = 1.4.20 =
-* Fix: WooCommerce order tools no longer hang when a `shop_order_refund` record appears in the result set. With HPOS (High-Performance Order Storage) enabled, WooCommerce stores both real orders and refund child records in the same `wc_orders` table, and `wc_get_orders()` returned both unless explicitly filtered. The `format_order_summary()` and `format_order_detail()` formatters expect a `WC_Order` and choke when handed a `WC_Order_Refund`, producing an indefinite hang that surfaced to MCP clients as error -32001 (timeout). Fixed in all four call sites in `includes/Integrations/WooCommerce.php`: the `wc_get_orders` and `get_store_stats` queries now include `'type' => 'shop_order'`; the `wc_get_order` and `wc_update_order_status` handlers now reject inputs that don't resolve to a `WC_Order` instance (catching refund IDs because `WC_Order_Refund` extends `WC_Abstract_Order`, not `WC_Order`). Only affects HPOS-enabled stores — pre-HPOS, `shop_order_refund` lives in `wp_posts` as a distinct post_type and is never returned by `wc_get_orders()`. Thanks to @ober37 for the diagnosis and the PR (royalplugins/royal-mcp#20, #21).
+* Fix: WooCommerce order tools handle refund records without hanging.
 
 = 1.4.19 =
-* New: Six Elementor tools for clone-and-customize workflows: `elementor_clone_page` duplicates an existing Elementor page with fresh element IDs and draft status; `elementor_replace_text` does bulk text substitution across heading, text-editor, button, image-box, icon-box, icon-list, testimonial, tabs, accordion, toggle, star-rating, call-to-action, and flip-box widgets; `elementor_replace_image` swaps image URLs across image, image-box, background_image, and gallery widget settings; `elementor_get_page_outline` extracts a compact section/container hierarchy with widget types and text snippets (typically under 2KB so Claude can reason over a full page without burning the JSON budget); `elementor_list_local_templates` enumerates entries in the Elementor template library; `elementor_import_template` wraps the official `\Elementor\TemplateLibrary\Source_Local::import_template()` API. All six tools auto-register when Elementor is active and are hidden otherwise. Atomic widgets (Elementor 4.0+ Editor V4 elements) pass through opaque — we never decode atomic schemas because Elementor itself may shift them. Widget-level creation from scratch is intentionally out of scope; the design commitment is to never generate Elementor JSON from a blank slate and to always work from an existing-known-good source. Capability-gated (`edit_posts` plus `edit_post` per-post). Tested end-to-end against a real Elementor Pro 4.0.4 page with 74 widgets and 9 top-level containers.
-* New: Admin notice now detects stale static `.well-known/oauth-authorization-server` files left in the webroot from a pre-1.4.0-era host-support workaround. The smoking gun: the static file's metadata advertises OAuth endpoints under `/wp-json/royal-mcp/v1/authorize` (the old REST-namespace paths) instead of the current root paths (`/authorize`, `/token`, `/register`). Claude.ai reads the stale metadata, follows the bad URLs to 404, and the connection silently fails. The notice surfaces the file paths and the SSH/SFTP delete command, with a per-user dismiss. Detection is cached in a 12-hour transient and skipped on dev hosts and multisite subsites, same pattern as the existing host-blocked detection. Triggered by a customer support ticket where the connection looked working from a curl probe but Claude.ai connector consistently failed; root cause was a leftover file from host support six months earlier. The existing host-blocked detection (404 on `/.well-known/`) is unchanged.
-* Doc: Readme "Page builders" line softened. Previous text ("Post content stored by builders is fully readable and writable by AI") implied a flat statement of universal coverage that wasn't accurate for Elementor's JSON-storage model. New text describes Elementor's clone-and-customize tools explicitly and clarifies that page-builder-specific JSON storage is opaque to AI unless covered by a dedicated tool. Divi/Beaver Builder/Bricks/Gutenberg/Spectra/Stackable handling is unchanged — their standard post content remains AI-readable via the existing post tools.
+* Feature: Six Elementor clone-and-customize tools (`elementor_clone_page`, `elementor_replace_text`, `elementor_replace_image`, `elementor_get_page_outline`, `elementor_list_local_templates`, `elementor_import_template`).
+* Feature: Admin notice detects stale static `.well-known/oauth-authorization-server` files.
+* Docs: Elementor handling described explicitly in the page-builder section.
 
 = 1.4.18 =
-* Fix: The `/wp-json/royal-mcp/v1/mcp` GET handler is now User-Agent-aware. Anthropic's post-OAuth session-establishment probe (User-Agent: `Claude-User`) now receives HTTP 200 + `Content-Type: text/event-stream` with a minimal keepalive comment, satisfying the spec-compliant session start. Other authenticated GET requests (mcp-remote, custom scripts) continue to receive 405 with `Allow: POST, DELETE, OPTIONS` to preserve the 1.4.12 fix that stopped mcp-remote's retry-storm pattern. Without this differentiation, customers updating to 1.4.17 would see the auth-code DB-table fix succeed at `/token` but Anthropic's subsequent GET probe receive 405 four times before giving up — same connector-failure symptom they had on 1.4.16, just with a different cause. This is the 4th iteration of the `/mcp` endpoint response-code matrix and the discrimination layer is documented in `_internal/royal-mcp/MCP_ENDPOINT_BEHAVIOR_MATRIX.md`.
-* Fix: `wp_update_menu_item` and `wp_reorder_menu_items` no longer destroy non-empty existing fields. Pre-1.4.18 these tools passed partial args to WordPress's `wp_update_nav_menu_item()`, which merges any unspecified fields with empty defaults — effectively wiping titles, URLs, parent_id, and target on every item touched. Reported in royalplugins/royal-mcp issue #14: a 96-item menu reduced to flat, blank custom links across all items, requiring ~170 API calls to rebuild. The fix is a read-merge-write pattern in a new internal helper that reads existing item values via `wp_setup_nav_menu_item()` and merges with caller-supplied overrides before writing. A destructive-operation guardrail also refuses explicit-empty values for `title` or `url` that would zero a non-empty existing value (use `wp_delete_menu_item` + `wp_create_menu_item` to clear those intentionally). `wp_reorder_menu_items` additionally returns a `skipped` array when individual items can't be safely reordered (e.g. missing or recently deleted) instead of silently failing.
-* Doc: New FAQ entry covering DB-restore recovery via the Reset OAuth State button (closes issue #12). After restoring WordPress from backup, the OAuth client credentials Claude was holding become stale and no Royal MCP install will accept them — one-click recovery via Royal MCP → Settings → Reset OAuth State (1.4.17+) wipes all OAuth state without affecting the plugin's settings, API key, or Activity Log.
-* Doc: New FAQ entry clarifying that OAuth endpoints (`/register`, `/token`, `/authorize`) are top-level WordPress rewrite rules at the site root, not REST API routes under `/wp-json/royal-mcp/v1/`. Customers auditing their install via the REST namespace were confused into thinking the OAuth endpoints weren't registered; this is by design per the OAuth 2.0 (RFC 6749) and MCP discovery (RFC 8414, RFC 9728) specs which mandate predictable site-root paths.
-* Doc: New FAQ entry "The connector won't connect — where do I start?" links to a new troubleshooting-start-here support article. About 90% of "can't connect" issues resolve in a 4-step basic checklist (update, conflict test, OAuth state wipe, Activity Log check) before any host-specific fix is needed; surfacing this in the readme front-loads the basic workflow that pre-1.4.18 was buried under the advanced support articles.
+* Fix: Authenticated GET on the MCP endpoint is User-Agent-aware for the Anthropic session probe.
+* Fix: `wp_update_menu_item` and `wp_reorder_menu_items` preserve fields that were not included in the update.
+* Docs: New FAQ entries for DB-restore recovery, OAuth endpoint locations, and troubleshooting.
 
 = 1.4.17 =
-* Fix: Authorization codes (the short-lived single-use secret exchanged at the OAuth `/token` step) are now stored in a dedicated `wp_royal_mcp_oauth_auth_codes` database table with atomic single-row consume, replacing the previous WordPress-transient storage. On host stacks running multiple object-cache layers (LiteSpeed Cache + SpeedyCache confirmed as a reproducer), the transient backend was silently evicting the auth code in the ~2-second window between `/authorize` and `/token`, breaking the OAuth handshake with `invalid_grant: Authorization code is invalid, expired, or already used.` even on a fully clean test. The new storage layer is unaffected by object-cache eviction since reads and writes go directly to the database. The schema migration runs automatically on `plugins_loaded` for existing installs (no manual reactivation required).
-* New: "Reset OAuth State" admin button on the Royal MCP settings page. One click wipes all registered OAuth clients, issued access/refresh tokens, and pending authorization codes — recovering from stuck handshakes without dropping to wp-cli or SQL. All currently-connected MCP clients will need to re-authorize after running this. The plugin's settings, API key, and Activity Log are not affected. The reset action is recorded in Activity Logs (action `oauth:reset`) for audit. Capability-gated to `manage_options`; nonce-protected; confirmation modal before destructive action.
-* New: MCP `tools/call` requests now write a structured entry to Royal MCP > Activity Logs on every invocation (action `tools/call:<tool_name>`). Pre-1.4.17, OAuth-connected sessions running tool calls through the modern `/wp-json/royal-mcp/v1/mcp` endpoint produced zero log entries even when fully working, which led customers to misdiagnose a working connection as broken. Logged metadata is intentionally minimal — tool name and the keys of the argument array, but never the argument values, since tool args can contain arbitrary customer data (post content, search queries, etc.). Errors thrown by tool dispatchers are captured with their message.
-* Fix: Activity Log "View Details" modal was rendering both Request Data and Response Data panels as the string `[object Object]` instead of the actual JSON payload. Root cause: the click handler was reading the JSON-encoded data attributes via jQuery's `.data()` helper, which auto-parses JSON-looking values into JavaScript objects — and `JSON.parse(object)` then threw, falling through to a catch that displayed the toString() of the object. Switched to `.attr('data-request')` / `.attr('data-response')` which return the raw attribute string, so the formatter sees actual JSON. Pre-existing bug; only became user-visible in 1.4.17 because the new OAuth and tool-call entries surface the View Details panel as the primary diagnostic surface.
-* Fix: Plugin admin CSS and JS now use `ROYAL_MCP_VERSION . filemtime($file)` as the cache-busting version string, instead of `ROYAL_MCP_VERSION` alone. On Cloudflare-fronted installs (and similar CDN configurations), plugin assets are cached with `Cache-Control: immutable, max-age=2592000` — meaning an intra-version patch to `admin.js` or `admin.css` was being served stale for up to 30 days because the `?ver=X.Y.Z` query string was unchanged. Appending `filemtime()` makes the URL change on every file modification, forcing browsers and CDNs to fetch fresh. Affects only the admin-side assets; REST/MCP endpoints are unaffected.
+* Fix: Authorization codes moved onto a dedicated `wp_royal_mcp_oauth_auth_codes` table with atomic single-row consume.
+* Feature: New "Reset OAuth State" admin button clears registered clients, tokens, and pending auth codes in one click.
+* Feature: MCP `tools/call` requests write a structured Activity Log entry on every invocation (argument keys logged, values excluded).
+* Fix: Activity Log "View Details" modal renders Request/Response JSON.
+* Enhancement: Plugin admin CSS/JS use content-hash cache-busting.
 
 = 1.4.16 =
-* New: OAuth flow now writes a structured error entry to Royal MCP > Activity Logs every time a `/token`, `/register`, or `/authorize` request fails. Pre-1.4.16 every OAuth failure exited silently — no `error_log()`, no Activity Log entry, no admin-visible trace. Customers and support had to enable `WP_DEBUG_LOG` and patch the plugin source to surface the failing validation rule (PKCE mismatch, redirect_uri mismatch, expired code, unknown client_id, CSRF nonce failure, etc.). Each entry now records the OAuth error code, our error description, HTTP status, request URI, IP, User-Agent, and the public `client_id` / `grant_type` / `response_type` when present. Auth codes, PKCE verifiers, client secrets, refresh tokens, and access tokens are explicitly excluded from the log payload.
+* Feature: OAuth flow writes structured Activity Log entries on every `/token`, `/register`, or `/authorize` failure (auth codes, PKCE verifiers, secrets, and tokens are excluded).
 
 = 1.4.15 =
-* Fix: API key Regenerate button on the settings page is no longer silently overridden. Pre-1.4.15 the form submitted the existing readonly `api_key` field value alongside the regenerate flag, and the sanitize callback checked `api_key` before `regenerate_api_key` — so clicking Regenerate did nothing, customers kept the same key indefinitely, and any "I rotated my key" troubleshooting step was a no-op. Sanitize order is flipped: `regenerate_api_key` is now checked first, then `api_key`, then the fallback. Resolves a customer-reported key rotation failure on SiteGround.
-* Fix: Newly generated API keys now use 32-character lowercase hex (`bin2hex(random_bytes(16))`) instead of 32-character mixed-case alphanumeric (`wp_generate_password(32, false)`). Mixed-case keys produced visually-ambiguous characters in monospace admin fonts (uppercase O vs digit 0, uppercase I vs lowercase l vs digit 1, lowercase o vs digit 0) — customers transcribing keys into Claude Desktop / mcp-remote configs by hand would silently flip a character at the visually-identical position and hit "Invalid API key" with no obvious cause. Hex eliminates the ambiguity. Existing keys keep working — only newly-regenerated keys use the new format. Same entropy (128 bits) as before.
-* Fix: MCP sessions now use a sliding 24-hour TTL with refresh-on-access instead of a fixed 1-hour TTL. Pre-1.4.15 sessions died exactly 60 minutes after creation regardless of activity; Claude Desktop's auto-reconnect on session loss spawned multiple competing `mcp-remote` npx processes ("Session not found or expired" followed by a rapid reinitialization loop). Active sessions now live until 24 hours of true idle. Eliminates the thundering-herd reconnect pattern customers were seeing.
-* Fix: All responses under the `/wp-json/royal-mcp/*` REST namespace now send `Cache-Control: no-store, no-cache, must-revalidate, private` and `Pragma: no-cache` on EVERY response — including the MCP endpoint, the `/posts`, `/pages`, `/site`, `/search`, `/products/*` REST_Controller routes, unauthenticated 401s, invalid-token 401s, the 405 method-not-allowed for GET-with-auth, and all successful JSON-RPC replies. Pre-1.4.15 these responses had no cache headers, so URL-keyed edge caches (Cloudflare, host-level fastcgi cache, intermediary proxies) could cache an auth-error response and serve it back to subsequent authenticated requests indefinitely — and could even cache an authenticated 200 response and serve it back to unauthenticated requests, leaking data. Reproducer surfaced during a behavioral audit: bare `GET /wp-json/royal-mcp/v1/mcp` returned a stale "Authentication required" response regardless of whether the API key header was present, while the same URL with any query string busted the cache and worked correctly. Implemented as a global `rest_post_dispatch` filter scoped to the namespace, plus per-response edits in `MCP\Server.php` for belt-and-suspenders coverage. The 1.4.13 fix that added `no-store` to OAuth endpoints (`/register`, `/token`, `/authorize`) was a partial implementation; this completes it.
-* Fix: Invalid API key now returns HTTP 401 (Unauthorized) instead of HTTP 403 (Forbidden) with a `WWW-Authenticate: Bearer` header. Per RFC 7235, 401 is the correct status for "credentials provided but invalid" and 403 is reserved for "authenticated but lacking permission". RFC 9728-aware MCP clients (Claude.ai web, ChatGPT) trigger their OAuth discovery flow on 401, not 403 — so the wrong status was suppressing legitimate fallback to OAuth when an API key was misconfigured.
+* Fix: Regenerate API Key button reliably issues a new key.
+* Enhancement: New API keys are 32-char lowercase hex to eliminate visual-ambiguity transcription errors; existing keys keep working.
+* Enhancement: MCP sessions use a sliding 24-hour TTL with refresh-on-access.
+* Hardening: All `/wp-json/royal-mcp/*` responses send `Cache-Control: no-store, no-cache, must-revalidate, private`.
+* Hardening: Invalid API key returns HTTP 401 with `WWW-Authenticate: Bearer` per RFC 7235.
 
 = 1.4.14 =
-* Fix: Unauthenticated GET requests to the MCP endpoint (`/wp-json/royal-mcp/v1/mcp`) now return HTTP 401 with `WWW-Authenticate: Bearer resource_metadata="..."` instead of 405. This restores the spec-correct OAuth discovery path for Claude.ai's web connector and ChatGPT's MCP connector, which probe with GET first and rely on the 401 + WWW-Authenticate response (per RFC 9728 Protected Resource Metadata) to start the OAuth flow. Without this header, those clients silently fail with "Couldn't reach the MCP server" and never display the authorization window. Authenticated GET continues to return 405 with `Allow: POST, DELETE, OPTIONS` (preserving the 1.4.12 fix for mcp-remote / Claude Desktop). Resolves a WP.org forum report against 1.4.13 on SiteGround.
-* New: Self-check that detects when the host is blocking `/.well-known/oauth-authorization-server` and surfaces a dismissible admin notice on Royal MCP and Plugins screens linking to the manual fix. Some managed hosts (notably SiteGround, but also some o2switch and Hostinger configurations) reserve the `/.well-known/` path prefix at the nginx layer for ACME SSL renewals and serve a static 404 for any other path under it — before WordPress sees the request. Without this notice, customers only discovered the issue when their Claude.ai connector failed to authorize. The check runs on a 12-hour cached transient, skips on dev domains and multisite subsites, and is invalidated on settings save so config changes re-probe immediately.
+* Fix: Unauthenticated GET on the MCP endpoint returns HTTP 401 with `WWW-Authenticate: Bearer resource_metadata="..."` per RFC 9728 so web-based MCP clients trigger OAuth discovery correctly.
+* Feature: Self-check detects when the host blocks `/.well-known/oauth-authorization-server` and surfaces a dismissible admin notice with the manual fix.
 
 = 1.4.13 =
-* Fix: OAuth endpoint responses (`/register`, `/token`, `/authorize`, and all error responses) now send `Cache-Control: no-store, no-cache, must-revalidate` by default. Previously, aggressive edge caches like o2switch PowerBoost, LiteSpeed Cache, and Cloudflare APO could cache a 405 response from a stale GET probe and serve it to subsequent valid POSTs, breaking Claude.ai's web connector OAuth flow with "Couldn't reach the MCP server". Discovery endpoints (`/.well-known/oauth-*`) keep their public caching opt-in. Resolves a WP.org forum report against 1.4.8.
-* New: 10 WooCommerce variation and attribute MCP tools — `wc_get_product_variations`, `wc_get_variation`, `wc_create_variation`, `wc_update_variation`, `wc_delete_variation`, `wc_batch_update_variations`, `wc_get_product_attributes`, `wc_get_attribute_terms`, `wc_create_product_attribute`, `wc_set_product_attributes`. AI agents can now manage variable products end-to-end: register global attributes, set variation axes, generate variations, and update price/stock/SKU/dimensions in single calls or in batch. Cross-product ownership is validated on every get/update/delete to prevent variation writes against the wrong parent. Parent product price and stock cache is synced via `WC_Product_Variable::sync()` after every mutation. Contributed by @ober37.
-* New: 7 WooCommerce coupon management MCP tools — `wc_get_coupons`, `wc_get_coupon`, `wc_get_coupon_count`, `wc_create_coupon`, `wc_update_coupon`, `wc_delete_coupon`, `wc_empty_coupon_trash`. Full CRUD coverage including code search, status filter, all standard coupon fields (percent/fixed_cart/fixed_product discount types, expiry, usage limits, product/category restrictions, email allowlists), trash-then-purge or force-permanent deletion, and bulk trash purge. Every operation validates the post type is `shop_coupon` to prevent product IDs being silently accepted by `new \WC_Coupon( $id )`. Contributed by @ober37.
+* Hardening: OAuth endpoint responses (`/register`, `/token`, `/authorize`) send `Cache-Control: no-store` by default.
+* Feature: 10 WooCommerce variation and attribute tools covering CRUD, batch operations, and attribute-term management.
+* Feature: 7 WooCommerce coupon management tools with full CRUD plus trash and purge.
 
 = 1.4.12 =
-* Fix: MCP `protocolVersion` bumped from `2025-03-26` to `2025-11-25`. Current Claude Desktop builds send `protocolVersion: 2025-11-25` in their `initialize` handshake; when the server responded with the older date, Claude Desktop silently rejected the entire tool list (no error, tools simply did not appear in the connector). All existing installs should update to restore Claude Desktop compatibility. Thanks to @ober37 for the report and patch.
-* Fix: `handle_get_stream()` now returns HTTP 405 with `Allow: POST, DELETE, OPTIONS` instead of an immediately-closed SSE stream. The previous behaviour caused `mcp-remote` (the standard bridge between Claude Desktop and HTTP MCP servers) to treat the closed stream as a dropped connection and rapidly retry, hitting rate limits and dropping the entire MCP session. Returning 405 stops the retry loop and keeps the connection stable. Thanks again to @ober37.
-* Enhancement: `wp_get_taxonomies` now returns a `slug` field on each entry as a clearer alias for the taxonomy identifier. WordPress's `WP_Taxonomy` object uses `name` for the slug for historical reasons, which often confuses AI agents that expect a `slug` field on something called a "taxonomy". Both `slug` and `name` are populated and contain the same value; existing callers that read `name` continue to work.
-* Enhancement: `wp_get_term_meta` returns a structured response — `{term_id, key, value}` when reading a single key, or `{term_id, meta: {...}}` when reading all meta for a term. Pre-1.4.12 the tool returned the raw scalar value (or raw associative array), inconsistent with `wp_update_term_meta` / `wp_delete_term_meta` which already returned structured arrays. AI agents now see the same shape across the term-meta tool family.
+* Enhancement: MCP `protocolVersion` bumped to `2025-11-25` to match current Claude Desktop builds.
+* Fix: MCP GET stream returns HTTP 405 with `Allow: POST, DELETE, OPTIONS`.
+* Enhancement: `wp_get_taxonomies` returns a `slug` field alias; `wp_get_term_meta` returns a structured response matching the rest of the term-meta family.
 
 = 1.4.11 =
-* New: `wp_update_term` — rename, re-slug, edit description, or change the parent of any term in any taxonomy. Resolves a long-standing gap where AI agents could create and delete terms but not edit them.
-* New: `wp_get_term_meta`, `wp_update_term_meta`, `wp_delete_term_meta` — read/write term meta. Most useful for editing tag/category SEO meta stored by Yoast SEO (`_yoast_wpseo_title`, `_yoast_wpseo_metadesc`), Rank Math (`rank_math_title`, `rank_math_description`), or AIOSEO (`_aioseo_title`, `_aioseo_description`).
-* New: `wp_get_taxonomies` — discover all registered public taxonomies (built-in plus custom taxonomies registered by themes/plugins like `product_cat`, `brand`, etc.). Returns slug, label, hierarchical flag, and which post types the taxonomy applies to.
-* Enhancement: `wp_create_term`, `wp_delete_term`, and `wp_add_post_terms` now accept any registered taxonomy, not just `category` and `post_tag`. The hardcoded enum has been replaced with runtime `taxonomy_exists()` validation. WooCommerce, EDD, custom-taxonomy, and post-type-specific term workflows now work directly.
-* Enhancement: `wp_create_term` accepts an optional `slug` parameter for deterministic URL slugs.
-* Enhancement: `wp_create_post` and `wp_update_post` accept a `post_author` user ID. Defaults to the authenticated MCP user (admin). Validates that the user exists before mutating the post.
+* Feature: New tools -- `wp_update_term`, `wp_get_term_meta`, `wp_update_term_meta`, `wp_delete_term_meta`, `wp_get_taxonomies`.
+* Enhancement: `wp_create_term`, `wp_delete_term`, and `wp_add_post_terms` accept any registered taxonomy.
+* Enhancement: `wp_create_term` accepts an optional `slug`; `wp_create_post` and `wp_update_post` accept a `post_author` user ID.
 
 = 1.4.10 =
-* New: Royal Ledger integration (4 tools) — `rl_get_costs`, `rl_create_cost`, `rl_get_renewals`, `rl_get_keys`. Auto-loads when Royal Ledger is active. License key VALUES are never exposed through MCP — only masked previews are returned (decryption requires logging into wp-admin).
-* New: ForgeCache integration (3 tools) — `fc_clear_cache`, `fc_get_cache_stats`, `fc_purge_url`. Auto-loads when ForgeCache is active.
-* New: Royal Links integration (3 tools) — `rlinks_get_links`, `rlinks_create_link`, `rlinks_get_link_stats`. Auto-loads when Royal Links is active.
-* New: SEO meta tools — `wp_get_seo_meta`, `wp_update_seo_meta`. Auto-detects Yoast SEO or Rank Math and reads/writes the active plugin's title, description, focus keyword, robots, and OG fields. Requires `edit_post` capability.
-* New: Permalink structure tools — `wp_get_permalink_structure`, `wp_update_permalink_structure`. Update is gated by the existing "Allow AI to write WordPress options" toggle and `manage_options` capability.
-* New: Post revision tools — `wp_get_post_revisions`, `wp_restore_revision`. Returns revision history with author, date, word count, and lets AI roll a post back to a previous version when the user asks ("revert this post to yesterday's version").
+* Feature: Royal Ledger integration (4 tools), ForgeCache integration (3 tools), and Royal Links integration (3 tools), each auto-loading when the host plugin is active.
+* Feature: SEO meta tools (`wp_get_seo_meta`, `wp_update_seo_meta`) auto-detect the active SEO plugin and read/write title, description, focus keyword, robots, and OG fields.
+* Feature: Permalink structure tools and post revision tools (read history and revert).
 
 = 1.4.9 =
-* New: Theme appearance tools — `wp_get_active_theme`, `wp_get_theme_mods`, `wp_update_theme_mod`, `wp_get_custom_css`, `wp_update_custom_css`. Theme mod writes are gated by a new "Allow AI to modify theme appearance" admin toggle (off by default) plus a new `royal_mcp_writable_theme_mods` allowlist filter (default empty, opt-in only). Custom CSS writes pass through `wp_kses_post` so script tags are stripped, and require the `unfiltered_html` capability.
-* New: Menu item CRUD — `wp_create_menu_item`, `wp_update_menu_item`, `wp_delete_menu_item`, `wp_reorder_menu_items`. AI agents can build and reorganize navigation menus directly. All four require the `edit_theme_options` capability.
-* New: Comment moderation — `wp_get_pending_comments`, `wp_approve_comment`, `wp_spam_comment`, `wp_trash_comment`. Closes the gap between the existing comment create/delete tools. All four require the `moderate_comments` capability. Author email addresses are redacted in `wp_get_pending_comments` output.
-* Filter: New `royal_mcp_writable_theme_mods` filter for theme/plugin authors to opt their customizer settings into the AI-writable allowlist.
+* Feature: Theme appearance tools (active theme, theme mods, custom CSS read/write) gated by an admin toggle and a `royal_mcp_writable_theme_mods` allowlist filter.
+* Feature: Menu item CRUD (create, update, delete, reorder) and comment moderation (pending list, approve, spam, trash).
 
 = 1.4.8 =
-* Fix: Custom connector setup in Claude no longer fails with "Unknown client_id" on sites that were updated from a pre-1.4.0 build without ever being deactivated/reactivated. The OAuth tables are now created on plugin upgrade, not just on first activation.
-* Fix: Dynamic Client Registration (`POST /register`) now returns a real 500 with the underlying database error if the write fails, instead of returning a fake 201 with a client_id that was never persisted.
+* Fix: Custom connector setup succeeds on sites updated from an early build without a deactivate/reactivate cycle.
+* Fix: Dynamic Client Registration (`POST /register`) returns a real 500 with the underlying error when the DB write fails.
 
 = 1.4.7 =
-* Tags: refreshed readme tags for better WordPress.org discoverability — replaced low-usage multi-word phrases with `mcp`, `ai`, `claude`, `chatgpt`, `mcp-server`.
-* New: Royal Plugins Founders Bundle banner on the Royal MCP Settings and Activity Log screens. Banner is per-user dismissable and only renders on Royal MCP admin pages.
-* New: wp_get_plugin_settings tool — returns all wp_options that match a plugin slug, with sensitive keys (api_key, secret, token, password, salt, license_key, etc.) replaced with [REDACTED] before return. Lets AI agents read plugin configuration without ever seeing stored credentials.
-* New: wp_update_option tool — writes a WordPress option, gated by three security checks: (1) a new admin toggle "Allow AI to write WordPress options" (off by default), (2) a runtime allowlist extensible via the royal_mcp_writable_options filter, and (3) a hard denylist for sensitive option names that overrides the allowlist. Default writable list is intentionally tiny (blogname, blogdescription, posts_per_page, date_format, time_format) — plugin authors opt their settings in via filter.
-* New: Filter `royal_mcp_writable_options` for plugin authors to declare which of their settings AI agents may write. Receives an array of option names; return the merged array.
-* Security: wp_get_option now redacts sensitive keys from returned values for parity with wp_get_plugin_settings.
-* Security: Reduced outbound HTTP timeouts in the MCP client (30s → 10s) and platform connection tester (15s → 10s) to align with Royal Plugins HTTP guidelines and avoid blocking the request thread on slow upstream services.
-* Listing: Refreshed the WordPress.org plugin directory banners. Subtitle and feature line are larger and more legible, the brand icon (crown + connected nodes) replaces the placeholder atom, and the wordmark spacing is tightened. SVG sources are now versioned for future updates.
+* Feature: New `wp_get_plugin_settings` tool returns wp_options matching a plugin slug with sensitive keys redacted.
+* Feature: New `wp_update_option` tool gated by an admin toggle (off by default), the `royal_mcp_writable_options` filter, and a hard denylist for sensitive option names.
+* Security: `wp_get_option` redacts sensitive keys; outbound HTTP timeouts reduced to 10 seconds.
+* Docs: Refreshed plugin directory banners and tags.
 
 = 1.4.6 =
-* New: wp_upload_media_from_url — download an image from a public HTTPS URL and add it to the media library (SSRF-hardened: private IP ranges blocked, HTTPS required, 20 MB cap, scriptable formats rejected).
-* New: wp_upload_media — upload an image from base64-encoded bytes for AI-generated or pasted images.
-* New: wp_set_featured_image — set or replace a post's featured image by attachment ID or by image URL in a single call (pass media_id=0 to remove).
-* New: wp_update_media — update alt text, caption, title, and description on existing attachments for better SEO and accessibility.
-* Enhancement: wp_create_post and wp_update_post now accept a featured_media attachment ID in their schemas.
-* Enhancement: API-key authenticated requests now run as a site administrator so capability checks (upload_files, edit_post, etc.) succeed. The API key is stored in admin-only settings, so this matches the trust level of the key itself.
+* Feature: New tools -- `wp_upload_media_from_url` (SSRF-hardened), `wp_upload_media` (base64), `wp_set_featured_image`, and `wp_update_media`.
+* Enhancement: `wp_create_post` and `wp_update_post` accept `featured_media` attachment ID.
+* Enhancement: API-key authenticated requests run with administrator capability to match the trust level of the admin-only-accessible key.
 
 = 1.4.5 =
-* New: WordPress Playground live preview — click "Live Preview" on the plugin listing to try the Royal MCP settings page and activity log in a browser sandbox with demo API key and sample log entries pre-seeded.
-* New: Video walkthrough embedded on the plugin listing page.
+* Feature: WordPress Playground live preview available from the plugin listing.
+* Feature: Video walkthrough embedded on the plugin listing page.
 
 = 1.4.4 =
-* Feature: Custom post type support — wp_get_posts and wp_create_post now accept a post_type parameter
-* Feature: New wp_get_post_types tool discovers all registered public post types on the site
-* Enhancement: wp_get_post and wp_get_posts responses now include the post type field
-* Enhancement: Post type validation ensures only public post types can be queried or created
+* Feature: Custom post type support -- `wp_get_posts` and `wp_create_post` accept `post_type`, and a new `wp_get_post_types` tool discovers all registered public post types.
 
 = 1.4.3 =
-* Security: Fixed broken access control on MCP REST API endpoints (reported by Alexis Lafontaine via Patchstack)
-* Security: All MCP tool calls now require authenticated API key or OAuth Bearer token
-* Security: Removed reliance on Origin header as a security control
+* Security: Access control on MCP REST API endpoints -- all tool calls require an authenticated API key or OAuth Bearer.
 
 = 1.4.2 =
-* Security: Enforce authentication on every MCP request, not just session initialization
-* Security: Bind MCP sessions to authenticated credentials to prevent session hijacking
-* Security: Add authentication to GET stream and DELETE session endpoints
+* Security: Authentication enforced on every MCP request, with sessions bound to authenticated credentials.
 
 = 1.4.1 =
-* Fix: Resolved fatal error during activation on WordPress 7.0 RC ("Class Token_Store not found")
-* Fix: Fully qualified namespace references for WP 7.0 compatibility
-* Tested: WordPress 7.0 RC2 compatibility verified
+* Fix: Resolved fatal error during activation on WordPress 7.0.
 
 = 1.4.0 =
-* New: OAuth 2.0 authorization server — Claude Desktop's "Add Connector" flow now works natively
-* New: Dynamic Client Registration (RFC 7591) for seamless MCP client onboarding
-* New: PKCE-secured authorization code flow per MCP spec (2025-03-26)
-* New: Token refresh with automatic rotation for long-lived sessions
-* New: WordPress login integration — consent screen after authentication
-* New: Metadata discovery endpoint at /.well-known/oauth-authorization-server
-* New: Daily cleanup of expired OAuth tokens via scheduled event
-* Improved: MCP endpoint now accepts both Bearer tokens and API key authentication
-* Improved: CORS headers include Authorization for OAuth-based clients
-* Security: Access tokens stored as SHA-256 hashes (never stored in plain text)
-* Security: Authorization codes are single-use with 10-minute expiry
-* Security: PKCE (S256) required for all authorization requests
-* Security: Redirect URI validation enforces localhost or HTTPS only
+* Feature: OAuth 2.0 authorization server with Dynamic Client Registration (RFC 7591), PKCE-secured authorization code flow, token refresh with rotation, WordPress login consent screen, and discovery at `/.well-known/oauth-authorization-server`.
+* Security: Access tokens stored as SHA-256 hashes; authorization codes single-use with 10-minute expiry; PKCE (S256) required; redirect URIs restricted to localhost or HTTPS.
 
 = 1.3.0 =
-* New: WooCommerce integration — 9 MCP tools for products, orders, customers, and store stats (auto-detected)
-* New: GuardPress integration — 7 MCP tools for security score, scans, firewall logs, and audit trail (auto-detected)
-* New: SiteVault integration — 6 MCP tools for backup management, scheduling, and progress tracking (auto-detected)
-* Security: MCP endpoint now requires API key authentication via X-Royal-MCP-API-Key header
-* Security: Added rate limiting (60 requests/minute per IP) to prevent abuse and accidental DoS
-* Security: API key comparison uses timing-safe hash_equals() to prevent timing attacks
-* Security: Sanitized wp_update_post_meta values before storage
-* Security: Comments created via MCP now respect WordPress moderation settings
-* Security: Removed admin_email and php_version from wp_get_site_info response
-* Security: Removed user_login and user_email from wp_get_users/wp_get_user responses
-* Improved: CORS headers include X-Royal-MCP-API-Key for cross-origin MCP clients
+* Feature: WooCommerce integration (9 tools), GuardPress integration (7 tools), and SiteVault integration (6 tools).
+* Security: MCP endpoint requires API key (`X-Royal-MCP-API-Key` header) with rate limiting at 60 requests per minute per IP and timing-safe comparison.
 
 = 1.2.3 =
-* Security: Added SSRF protection — validates all outbound URLs against private/reserved IP ranges
-* Fixed: Text domain changed from 'wp-royal-mcp' to 'royal-mcp' to match plugin slug
-* Fixed: Menu slugs updated for WP.org compliance
-* Improved: REST API permission callbacks include explanatory comments for reviewers
-* Compatibility: Tested up to WordPress 7.0
+* Security: SSRF protection for outbound URLs; text domain renamed to `royal-mcp`; menu slugs updated for wp.org compliance.
 
 = 1.2.2 =
-* Added: Documentation link on Plugins page (Settings | Documentation)
-* Added: Documentation banner on settings page
+* Feature: Documentation link on the Plugins page and documentation banner on the settings page.
 
 = 1.2.1 =
-* Fixed: Claude Connector setup guide link displaying raw HTML
+* Fix: Claude Connector setup guide link renders correctly.
 
 = 1.2.0 =
-* Security: Origin header validation to prevent DNS rebinding attacks
-* Security: Session ID format validation (ASCII visible characters only)
-* Improved: MCP 2025-03-26 Streamable HTTP spec compliance
-* Added: Filter hook `royal_mcp_allowed_origins` for custom origin allowlist
+* Security: Origin header validation against DNS rebinding, session ID format validation, MCP 2025-03-26 Streamable HTTP spec compliance, and new `royal_mcp_allowed_origins` filter.
 
 = 1.1.0 =
-* Added multi-platform AI support (Claude, OpenAI, Gemini, Groq, Azure, Bedrock)
-* Added Claude Desktop MCP connector
-* Added activity logging
-* Added connection testing
+* Feature: Multi-platform AI support (Claude, OpenAI, Gemini, Groq, Azure, Bedrock), Claude Desktop MCP connector, activity logging, and connection testing.
 
 = 1.0.0 =
-* Initial release
+* Initial release.
 
 == Upgrade Notice ==
 
+= 2.0.2 =
+Skills for Claude Code, WordPress 7.2 support and security improvements; recommended for all sites.
+
+= 2.0.1 =
+JetEngine, FluentSMTP and Mailchimp for WP tools, local WP-CLI connections, safety switches for risky tools and security improvements; recommended for all sites.
+
+= 2.0.0 =
+Major release: new Dashboard, Context and Skills screens and 100 more tools. Settings are now on two screens, Connections and Safety.
+
+= 1.5.17 =
+Security release, recommended for all sites. Activity Log entries older than 90 days are removed by the daily cleanup.
+
+= 1.5.16 =
+Security release: protected meta keys are enforced more strictly; recommended for all sites.
+
+= 1.5.15 =
+Form entries now hide personal details by default, and new MailPoet, Relevanssi, Ninja Forms and Fluent Forms tools; recommended for all sites.
+
+= 1.5.14 =
+Security and undo improvements; if you send the API key in the X-Royal-MCP-API-Key header, switch to Authorization: Bearer.
+
+= 1.5.13 =
+Hides keys and tokens that other plugins store from every tool response; recommended for all sites.
+
+= 1.5.12 =
+Claude and ChatGPT now sign in at Royal MCP's own address; existing connections keep working.
+
+= 1.5.11 =
+If a connection sends your API key in the X-Royal-MCP-API-Key header, switch it to Authorization: Bearer; the old header still works in this release.
+
+= 1.4.37 =
+Adds six Royal AI Firewall tools, a Royal Tools admin page with one-click install links to the free Royal Plugins family, a connection-health diagnostic tool, an Elementor widget-settings read tool, and expands wp_update_post / wp_update_page with menu_order and other missing fields plus real read-after-write response shape.
+
+= 1.4.36 =
+Adds three diagnostic tools (site status, error-log tail, cron schedule), preserves HTML across several write tools, and adds admin notices for two common environment issues that block OAuth discovery.
+
+= 1.4.33 =
+Adds scheduling and backdating to the post and page write tools, expands the create-status enum, and exposes a new action hook for ecosystem extensions.
+
+= 1.4.32 =
+Adds snippet excerpts to `wp_search` and pagination to `wc_get_orders`. Note: `wc_get_orders` response shape changes from a bare array to `{orders, page, per_page, total, total_pages}`.
+
+= 1.4.31 =
+Security hardening and ergonomic improvements for post-identifying tools. Recommended for all users.
+
+= 1.4.30 =
+Adds the first structural-write Elementor tool plus capability-order hardening across six integration wrappers. Recommended for all users.
+
+= 1.4.29 =
+Reliability fix for the runtime DB migration. Recommended for anyone on 1.4.27.
+
+= 1.4.28 =
+Adds `Authorization: Bearer` header support for API keys and covers the post URL slug in the SEO meta tools. Both changes are strictly additive.
+
+= 1.4.27 =
+Reliability patch: MCP session state moved onto a dedicated table. No customer action required.
+
+= 1.4.26 =
+Security patch: per-tool capability checks across the OAuth tool surface. Recommended for all users.
+
+= 1.4.25 =
+Recommended update. Settings page UX pass and new in-product setup guides for Claude.ai, ChatGPT, Claude Desktop, and Cursor.
+
+= 1.4.24 =
+Recommended update. Adds Advanced Custom Fields integration and enables variable-product creation in WooCommerce.
+
 = 1.4.23 =
-Strongly recommended update. AI Platforms model dropdowns are now verified-current across Claude, OpenAI, Gemini, Groq, and AWS Bedrock — every retired or near-term-deprecating model is removed, current production models are added, and defaults are rotated to vendor-recommended replacements. Fixes Test Connection 404s and prevents runtime failures from picking models the vendor no longer serves. Verified against each vendor's official deprecation page on release day.
+Strongly recommended update. AI Platforms model dropdowns refreshed across every provider.
 
 = 1.4.22 =
-Strongly recommended update. Fixes AI Platforms → Test Connection on Claude (was returning 404 for every customer regardless of dropdown choice or API key validity), restores the ability to clear manually-configured OAuth Client ID/Secret through the UI, and widens OAuth root rewrite rules to also match trailing-slash variants so membership plugins can't hijack discovery requests. Adds two new self-check admin notices (host-side 301 on /register; membership plugin serving HTML on /.well-known/).
+Recommended update. Fixes Test Connection on Claude, restores clearing of manual OAuth credentials, and adds two new self-check admin notices.
 
 = 1.4.21 =
-Recommended update for WordPress 7.0: Gutenberg blocks created or updated via `wp_create_page`, `wp_update_page`, `wp_create_post`, and `wp_update_post` no longer corrupt escape sequences (`\n`, `&`, backslashes) inside block JSON. Surfaced on WP 7.0's new per-block Custom CSS feature.
+Recommended update for WordPress 7.0: preserves escape sequences inside Gutenberg block content on the post and page write tools.
 
 = 1.4.17 =
-Critical fix where OAuth fails with "Authorization code invalid" — auth codes now use a dedicated DB table with atomic consume, unaffected by object-cache eviction (LiteSpeed + SpeedyCache reproducer). Also adds a Reset OAuth State button and Activity Log entries for MCP tool calls.
+Critical fix for OAuth authorization codes. Also adds a Reset OAuth State button and Activity Log entries for MCP tool calls.
 
 = 1.4.16 =
-Recommended update: OAuth /token, /register, and /authorize failures now write to Royal MCP > Activity Logs with the exact error code, description, and HTTP status. Pre-1.4.16 these exited silently and required wp-config debug constants to diagnose. No breaking changes.
+Recommended update: OAuth failures now write to Activity Logs with the exact error code, description, and HTTP status.
 
 = 1.4.15 =
-Critical update: four customer-affecting bugs fixed. (1) API key Regenerate button being silently overridden — clicking did nothing pre-1.4.15. (2) New keys switched to lowercase hex to eliminate uppercase/lowercase character ambiguity in monospace admin fonts. (3) Fixed 1-hour MCP session TTL replaced with sliding 24-hour window so active Claude Desktop sessions stop dying mid-day. (4) MCP endpoint responses (including unauth 401s) now send `Cache-Control: no-store` — pre-1.4.15 these were missing the header that 1.4.13 added to OAuth endpoints, leaving the MCP endpoint vulnerable to the same edge-cache poisoning. Existing keys keep working.
+Critical update: four fixes to the API key flow, session TTL, and cache headers. Existing keys keep working.
 
 = 1.4.14 =
-Recommended update: fixes Claude.ai web connector / ChatGPT MCP connector failing with "Couldn't reach the MCP server" — unauthenticated GET to the MCP endpoint now returns 401 + WWW-Authenticate so OAuth discovery (RFC 9728) starts correctly. Also adds an admin notice that detects when your host blocks `/.well-known/oauth-authorization-server` (SiteGround / o2switch / Hostinger nginx intercept) and links to the manual fix. Authenticated GET still returns 405 — Claude Desktop / mcp-remote unaffected. No breaking changes.
+Recommended update: unauthenticated GET on the MCP endpoint returns 401 with `WWW-Authenticate` so web-based MCP clients trigger OAuth discovery correctly.
 
 = 1.4.13 =
-Recommended update: fixes OAuth endpoint cache poisoning that broke the Claude.ai web connector on hosts with aggressive edge caches. Adds 17 new WooCommerce tools — variable product and attribute management plus full coupon CRUD. No breaking changes.
+Recommended update: OAuth endpoint caching hardened plus 17 new WooCommerce tools (variable products, attributes, coupon CRUD).
 
 = 1.4.12 =
-Recommended update: fixes Claude Desktop tool-list silent failure after recent Claude Desktop updates, and an mcp-remote reconnection loop that could drop the MCP session. Also adds slug alias on wp_get_taxonomies and a structured response on wp_get_term_meta. No breaking changes.
+Recommended update: fixes tool-list silent failure on Claude Desktop and adds a slug alias on `wp_get_taxonomies`.
 
 = 1.4.11 =
-Adds wp_update_term, wp_get/update/delete_term_meta, and wp_get_taxonomies tools — covering tag/category renaming and SEO-plugin term meta (Yoast, Rank Math, AIOSEO). Existing term tools now accept any taxonomy. wp_create_post and wp_update_post accept a post_author user ID. No breaking changes.
+Adds `wp_update_term`, the term-meta tools, and `wp_get_taxonomies`, with existing term tools accepting any registered taxonomy.
 
 = 1.4.10 =
-Adds 16 new MCP tools: Royal Ledger, ForgeCache, and Royal Links ecosystem integrations (auto-load when each host plugin is active), SEO meta (Yoast or Rank Math auto-routed), permalink structure read/update, and post revision history + restore. No breaking changes.
+Adds 16 new tools spanning Royal Ledger, ForgeCache, and Royal Links integrations, SEO meta, permalink structure, and post revision history plus restore.
 
 = 1.4.9 =
-Adds 13 new MCP tools across three groups: theme appearance (5), menu item CRUD (4), and comment moderation (4). Theme writes are gated by a new admin toggle plus an opt-in allowlist filter, mirroring the 1.4.7 wp_update_option safety pattern. No breaking changes.
+Adds 13 new tools across theme appearance, menu item CRUD, and comment moderation, with theme writes gated by an admin toggle and opt-in allowlist filter.
 
 = 1.4.8 =
-Fixes a setup failure that hit users who updated from a pre-1.4.0 build: the Claude custom connector flow returned "Unknown client_id" because the OAuth tables were never created on update. Recommended for anyone who has not been able to add Royal MCP as a Claude connector.
+Fixes a setup failure on sites updated from an early build. Recommended for anyone unable to add Royal MCP as a Claude connector.
 
 = 1.4.7 =
-New: AI assistants can now read plugin settings (sensitive keys redacted) and write to allowlisted WordPress options when enabled. New "Allow AI to write WordPress options" toggle is OFF by default; turn it on under Royal MCP > Settings to opt in.
+Adds plugin-settings read (sensitive keys redacted) and allowlisted options write. New "Allow AI to write WordPress options" toggle is OFF by default.
 
 = 1.3.0 =
-Major security and feature update. MCP endpoint now requires API key authentication. Added WooCommerce, GuardPress, and SiteVault integrations (22 new tools). Rate limiting added. Recommended update for all users.
+Major security and feature update. Recommended for all users.
 
 = 1.2.3 =
-Security: SSRF protection for outbound requests. WordPress.org compliance fixes.
+Security: SSRF protection for outbound requests plus wp.org compliance fixes.
 
 = 1.2.0 =
-Security hardening and MCP spec compliance improvements. Recommended update for all users.
+Security hardening and MCP spec compliance improvements. Recommended for all users.

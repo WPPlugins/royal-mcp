@@ -24,9 +24,11 @@ class RoyalLinks {
 	 * Get tool definitions for MCP tools/list response.
 	 */
 	public static function get_tools() {
-		if ( ! self::is_available() ) {
-			return [];
-		}
+		// Always register so tools appear in MCP tools/list regardless of the
+		// underlying plugin activation state. execute_tool gates at call time
+		// with a clean 'not active' throw. Prevents ghost-tools UX where
+		// activating a plugin post-MCP-connection requires the client to
+		// reconnect before the tools become discoverable.
 
 		return [
 			[
@@ -77,16 +79,30 @@ class RoyalLinks {
 	 * Execute a Royal Links MCP tool.
 	 */
 	public static function execute_tool( $name, $args ) {
+		// umbrella cap check fires BEFORE the active-check. Without
+		// this a Subscriber-tier OAuth Bearer would receive "Royal Links is
+		// not active" and learn whether the integration is present. edit_posts
+		// matches the least-restrictive per-case cap; per-handler
+		// publish_posts / edit_post still apply for object-level checks.
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			throw new \Exception( 'You do not have permission to use Royal Links tools.' );
+		}
+
 		if ( ! self::is_available() ) {
 			throw new \Exception( 'Royal Links is not active' );
 		}
 
 		switch ( $name ) {
 			case 'rlinks_get_links':
+				// Royal Links use the royal_link CPT; map to its
+				// edit_posts cap so listings respect what the role can see.
+				if ( ! current_user_can( 'edit_posts' ) ) {
+					throw new \Exception( 'You do not have permission to list Royal Links.' );
+				}
 				$query_args = [
 					'post_type'      => 'royal_link',
 					'post_status'    => 'publish',
-					'posts_per_page' => min( intval( $args['limit'] ?? 25 ), 100 ),
+					'posts_per_page' => max(1, min( intval( $args['limit'] ?? 25 ), 100 )),
 					'orderby'        => 'date',
 					'order'          => 'DESC',
 				];
@@ -107,6 +123,11 @@ class RoyalLinks {
 				return array_map( [ __CLASS__, 'format_link' ], $posts );
 
 			case 'rlinks_create_link':
+				// creating a redirect modifies how visitors leave the
+				// site; require publish_posts to mirror the create-post pattern.
+				if ( ! current_user_can( 'publish_posts' ) ) {
+					throw new \Exception( 'You do not have permission to create Royal Links.' );
+				}
 				if ( ! class_exists( 'Royal_Links_Post_Type' ) ) {
 					throw new \Exception( 'Royal_Links_Post_Type class not loaded' );
 				}
@@ -120,14 +141,14 @@ class RoyalLinks {
 				if ( ! empty( $args['redirect_type'] ) ) {
 					$create_args['redirect_type'] = sanitize_text_field( $args['redirect_type'] );
 				}
-				if ( isset( $args['nofollow'] ) ) {
-					$create_args['nofollow'] = (bool) $args['nofollow'];
-				}
-				if ( isset( $args['sponsored'] ) ) {
-					$create_args['sponsored'] = (bool) $args['sponsored'];
-				}
-				if ( isset( $args['new_tab'] ) ) {
-					$create_args['new_tab'] = (bool) $args['new_tab'];
+				foreach ( [ 'nofollow', 'sponsored', 'new_tab' ] as $flag ) {
+					if ( isset( $args[ $flag ] ) ) {
+						$on = filter_var( $args[ $flag ], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
+						if ( null === $on ) {
+							throw new \Exception( esc_html( $flag ) . ' must be true or false.' );
+						}
+						$create_args[ $flag ] = $on;
+					}
 				}
 				$result = \Royal_Links_Post_Type::create_link( $create_args );
 				if ( is_wp_error( $result ) ) {
@@ -148,8 +169,19 @@ class RoyalLinks {
 				if ( ! $post || $post->post_type !== 'royal_link' ) {
 					throw new \Exception( 'Royal Link not found for ID ' . esc_html( (string) $link_id ) );
 				}
+				// stats can include click counts + referrers; gate
+				// behind the link's own edit_post cap so a Subscriber can't
+				// read another author's link analytics.
+				if ( ! current_user_can( 'edit_post', $link_id ) ) {
+					throw new \Exception( 'You do not have permission to view stats for this Royal Link.' );
+				}
 				$period = sanitize_text_field( $args['period'] ?? '30days' );
-				$stats  = \Royal_Links_Tracker::get_link_stats( $link_id, $period );
+				// Royal Links calls the twelve-month window 'year'.
+				$periods = [ '7days' => '7days', '30days' => '30days', '90days' => '90days', '12months' => 'year', 'year' => 'year', 'all' => 'all' ];
+				if ( ! isset( $periods[ $period ] ) ) {
+					throw new \Exception( 'period must be one of: 7days, 30days, 90days, 12months, all.' );
+				}
+				$stats  = \Royal_Links_Tracker::get_link_stats( $link_id, $periods[ $period ] );
 				return [
 					'link_id' => $link_id,
 					'title'   => $post->post_title,
@@ -184,7 +216,7 @@ class RoyalLinks {
 			'destination_url' => $destination,
 			'redirect_type'   => get_post_meta( $post->ID, '_royal_links_redirect_type', true ),
 			'total_clicks'    => $total_hits,
-			'date_created'    => $post->post_date,
+			'date_created'    => \Royal_MCP\MCP\Server::iso_local_date( $post->post_date ),
 		];
 	}
 }
